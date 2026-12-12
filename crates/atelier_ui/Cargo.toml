@@ -7,9 +7,7 @@ license.workspace = true
 authors.workspace = true
 
 [dependencies]
-iced.workspace = true
-iconflow.workspace = true
-shadcn-iced.workspace = true
+gpui-kit.workspace = true
 
 [lints]
 workspace = true

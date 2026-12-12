@@ -12,14 +12,9 @@ license = "GPL-3.0-or-later"
 authors = ["Brooke Nguyen <rniraclefire@pm.me>"]
 
 [workspace.dependencies]
-iced = "=0.14.0"
-shadcn-iced = { git = "https://github.com/r4ai/shadcn-iced.git" }
-wgpu = "27.0.1"
-iconflow = { version = "2.1", features = ["pack-tabler"] }
+gpui-kit = "0.13.0"
 atelier_home = { path = "crates/atelier_home" }
 atelier_ui = { path = "crates/atelier_ui" }
-open = "5"
-directories = "6"
 
 [profile.dev]
 opt-level = 1

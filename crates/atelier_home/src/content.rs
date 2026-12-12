@@ -1,24 +1,38 @@
-use iced::{Element, Length, widget};
-use shadcn_iced::{prelude::*, sidebar};
+use gpui_kit::{
+    base::{h_flex, v_flex},
+    component::{
+        IconName, Sizable,
+        button::{Button, ButtonVariants},
+        input::Input,
+        separator::Separator,
+        toolbar::Toolbar,
+    },
+    *,
+};
 
-use crate::{Home, Message, sort::Sort};
+use crate::Home;
 
-pub fn content(home: &Home) -> Element<'_, Message> {
-    widget::column![
-        widget::row![
-            sidebar::trigger(Message::SidebarToggled(!home.sidebar_collapsed)),
-            input("Search recent places", &home.search).on_input(Message::SearchChanged),
-            select(Some(home.sort), Message::SortChanged)
-                .option(Sort::LastModified, "Last Modified")
-                .option(Sort::FileSize, "File size")
-                .option(Sort::FilePath, "File path")
-                .option(Sort::Alphabetical, "Alphabetical")
-        ]
-        .spacing(8.0)
-        .height(28.0)
-    ]
-    .padding(8.0)
-    .width(Length::Fill)
-    .height(Length::Fill)
-    .into()
+pub fn content(home: &Home, cx: &mut Context<Home>) -> impl IntoElement {
+    v_flex()
+        .flex_1()
+        .h_full()
+        .p(rems(0.25))
+        .child(
+            Toolbar::new("content_toolbar")
+                .large()
+                .content(
+                    Button::new("toggle_sidebar")
+                        .icon(if home.sidebar_collapsed {
+                            IconName::PanelLeftOpen
+                        } else {
+                            IconName::PanelLeftClose
+                        })
+                        .on_click(cx.listener(|home, _, _, cx| {
+                            home.sidebar_collapsed = !home.sidebar_collapsed;
+                            cx.notify();
+                        })),
+                )
+                .content(Input::new(&home.search).flex_1()),
+        )
+        .child(div().flex_1())
 }

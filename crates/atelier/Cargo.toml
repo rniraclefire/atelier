@@ -9,8 +9,7 @@ authors.workspace = true
 [dependencies]
 atelier_home.workspace = true
 atelier_ui.workspace = true
-iced.workspace = true
-shadcn-iced.workspace = true
+gpui-kit.workspace = true
 
 [lints]
 workspace = true
