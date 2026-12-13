@@ -1,0 +1,18 @@
+use r_engine::InstanceId;
+
+#[derive(Debug, Clone, Default)]
+pub struct Selection(Vec<InstanceId>);
+
+impl Selection {
+    pub fn ids(&self) -> &[InstanceId] {
+        &self.0
+    }
+
+    pub fn contains(&self, id: InstanceId) -> bool {
+        self.0.contains(&id)
+    }
+
+    pub(crate) fn replace(&mut self, ids: Vec<InstanceId>) -> Vec<InstanceId> {
+        std::mem::replace(&mut self.0, ids)
+    }
+}
