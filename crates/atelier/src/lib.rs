@@ -35,7 +35,8 @@ impl Atelier {
         cc.egui_ctx.set_fonts(definitions);
 
         // fps demon
-        cc.egui_ctx.style_mut(|s| s.animation_time = 0.0);
+        // shit nvm it doesnt even work
+        // cc.egui_ctx.style_mut(|s| s.animation_time = 0.0);
 
         Self {
             screen: Screen::default(),

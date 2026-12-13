@@ -1,5 +1,5 @@
-mod content;
 mod navigation;
+mod recents;
 
 use std::path::PathBuf;
 
@@ -8,13 +8,13 @@ use egui_shadcn::*;
 use rfd::FileDialog;
 
 use crate::{
-    content::Content,
     navigation::{Navigation, NavigationItem},
+    recents::Recents,
 };
 
 #[derive(Default)]
 pub struct Home {
-    navigation_open: bool,
+    recents: Recents,
 }
 
 impl Home {
@@ -56,23 +56,19 @@ impl Home {
 
     pub fn show(&mut self, ctx: &Context, theme: &egui_shadcn::Theme) {
         CentralPanel::default().show(ctx, |ui| {
-            let navigation_open = &mut self.navigation_open.clone();
-
             sidebar_provider(
                 ui,
-                SidebarProviderProps::new(Id::new("home"), navigation_open),
+                SidebarProviderProps::new(Id::new("home"), &mut true),
                 |ui, ctx| {
                     ui.with_layout(Layout::left_to_right(Align::Min), |ui| {
                         if let Some(item) = Navigation.show(ui, ctx, theme) {
                             self.navigate(ui, item);
                         }
 
-                        Content.show(ui, ctx, theme);
-                    })
+                        self.recents.show(ui, theme);
+                    });
                 },
             );
-
-            self.navigation_open = *navigation_open;
         });
     }
 }
