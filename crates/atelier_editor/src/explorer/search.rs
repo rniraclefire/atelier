@@ -5,10 +5,10 @@ use std::collections::{HashMap, HashSet};
 pub struct Search {
     source: String,
     dom_version: DomVersion,
-    pub roots: Vec<ree::InstanceId>,
-    pub matches: Vec<ree::InstanceId>,
-    pub matched: HashSet<ree::InstanceId>,
-    pub children: HashMap<ree::InstanceId, Vec<ree::InstanceId>>,
+    pub roots: Vec<r_engine::InstanceId>,
+    pub matches: Vec<r_engine::InstanceId>,
+    pub matched: HashSet<r_engine::InstanceId>,
+    pub children: HashMap<r_engine::InstanceId, Vec<r_engine::InstanceId>>,
 }
 
 impl Search {
@@ -37,11 +37,11 @@ impl Search {
         self.source != source || self.dom_version != place.dom_version()
     }
 
-    pub fn is_match(&self, id: ree::InstanceId) -> bool {
+    pub fn is_match(&self, id: r_engine::InstanceId) -> bool {
         self.matched.contains(&id)
     }
 
-    fn visit(&mut self, place: &Place, query: &Query, id: ree::InstanceId) -> bool {
+    fn visit(&mut self, place: &Place, query: &Query, id: r_engine::InstanceId) -> bool {
         let matched = query.matches(place, id);
         if matched {
             self.matches.push(id);

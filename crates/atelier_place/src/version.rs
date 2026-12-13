@@ -6,7 +6,7 @@ pub struct DomVersion {
 }
 
 impl DomVersion {
-    pub fn of(dom: &ree::Dom) -> Self {
+    pub fn of(dom: &r_engine::Dom) -> Self {
         Self {
             structure: dom.structure_version,
             write: dom.write_version,

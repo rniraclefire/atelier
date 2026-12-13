@@ -21,15 +21,15 @@ impl Compound for Rect {
         ))
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         vec![
-            ("Min", ree::Value::Vector2(self.min)),
-            ("Max", ree::Value::Vector2(self.max)),
+            ("Min", r_engine::Value::Vector2(self.min)),
+            ("Max", r_engine::Value::Vector2(self.max)),
         ]
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
-        let ree::Value::Vector2(vector) = component else {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
+        let r_engine::Value::Vector2(vector) = component else {
             return;
         };
 

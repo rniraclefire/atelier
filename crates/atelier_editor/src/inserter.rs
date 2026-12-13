@@ -2,7 +2,7 @@ use atelier_place::{Place, command::Command, session::Session};
 use atelier_ui::{button::Button, text_field::TextField, theme::Theme};
 
 struct Request {
-    targets: Vec<ree::InstanceId>,
+    targets: Vec<r_engine::InstanceId>,
     anchor: egui::Pos2,
 }
 
@@ -22,13 +22,13 @@ impl Inserter {
         self.request.is_some()
     }
 
-    pub fn is_targeting(&self, id: ree::InstanceId) -> bool {
+    pub fn is_targeting(&self, id: r_engine::InstanceId) -> bool {
         self.request
             .as_ref()
             .is_some_and(|request| request.targets.contains(&id))
     }
 
-    pub fn open(&mut self, targets: Vec<ree::InstanceId>, anchor: egui::Pos2) {
+    pub fn open(&mut self, targets: Vec<r_engine::InstanceId>, anchor: egui::Pos2) {
         self.request = Some(Request { targets, anchor });
         self.search.clear();
     }
@@ -79,7 +79,7 @@ impl Inserter {
         }
     }
 
-    fn classes<'p>(place: &'p Place, search: &str) -> Vec<(ree::ClassId, &'p str)> {
+    fn classes<'p>(place: &'p Place, search: &str) -> Vec<(r_engine::ClassId, &'p str)> {
         let search = search.trim().to_lowercase();
         let reflection = place.reflection();
 

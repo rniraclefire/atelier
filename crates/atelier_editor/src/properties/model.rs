@@ -8,15 +8,15 @@ pub struct Category {
 
 pub struct Property {
     pub label: String,
-    pub name: ree::NameId,
-    pub value: ree::Value,
+    pub name: r_engine::NameId,
+    pub value: r_engine::Value,
     pub mixed: bool,
     pub read_only: bool,
     pub instance_class: Option<Box<str>>,
 }
 
 impl Category {
-    pub fn collect(place: &Place, ids: &[ree::InstanceId], search: &str) -> Vec<Self> {
+    pub fn collect(place: &Place, ids: &[r_engine::InstanceId], search: &str) -> Vec<Self> {
         let Some((&first, rest)) = ids.split_first() else {
             return Vec::new();
         };
@@ -68,7 +68,7 @@ impl Category {
 }
 
 impl Property {
-    pub fn collect(place: &Place, id: ree::InstanceId) -> Vec<(String, Self)> {
+    pub fn collect(place: &Place, id: r_engine::InstanceId) -> Vec<(String, Self)> {
         let reflection = place.reflection();
         let mut properties = Vec::new();
         let mut seen = HashSet::new();
@@ -83,7 +83,7 @@ impl Property {
                     continue;
                 };
 
-                let instance_class = (info.script_type == ree::reflection::ScriptType::Instance)
+                let instance_class = (info.script_type == r_engine::reflection::ScriptType::Instance)
                     .then(|| {
                         info.instance_type
                             .clone()
@@ -92,7 +92,7 @@ impl Property {
 
                 let value = match place.get(id, info.name) {
                     Some(value) => value,
-                    None if instance_class.is_some() => ree::Value::Nil,
+                    None if instance_class.is_some() => r_engine::Value::Nil,
                     None => continue,
                 };
 

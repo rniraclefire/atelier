@@ -1,79 +1,79 @@
 use rbx_dom_weak::types::{CFrame, Color3, Variant, Vector3};
 
 pub trait DataType: Sized {
-    fn from_value(value: &ree::Value) -> Option<Self>;
-    fn into_value(self) -> ree::Value;
+    fn from_value(value: &r_engine::Value) -> Option<Self>;
+    fn into_value(self) -> r_engine::Value;
 }
 
 impl DataType for f64 {
-    fn from_value(value: &ree::Value) -> Option<Self> {
+    fn from_value(value: &r_engine::Value) -> Option<Self> {
         match value {
-            ree::Value::Number(n) => Some(*n),
+            r_engine::Value::Number(n) => Some(*n),
             _ => None,
         }
     }
 
-    fn into_value(self) -> ree::Value {
-        ree::Value::Number(self)
+    fn into_value(self) -> r_engine::Value {
+        r_engine::Value::Number(self)
     }
 }
 
 impl DataType for bool {
-    fn from_value(value: &ree::Value) -> Option<Self> {
+    fn from_value(value: &r_engine::Value) -> Option<Self> {
         match value {
-            ree::Value::Bool(b) => Some(*b),
+            r_engine::Value::Bool(b) => Some(*b),
             _ => None,
         }
     }
 
-    fn into_value(self) -> ree::Value {
-        ree::Value::Bool(self)
+    fn into_value(self) -> r_engine::Value {
+        r_engine::Value::Bool(self)
     }
 }
 
 impl DataType for String {
-    fn from_value(value: &ree::Value) -> Option<Self> {
+    fn from_value(value: &r_engine::Value) -> Option<Self> {
         match value {
-            ree::Value::String(s) => Some(s.to_str_lossy().to_string()),
+            r_engine::Value::String(s) => Some(s.to_str_lossy().to_string()),
             _ => None,
         }
     }
 
-    fn into_value(self) -> ree::Value {
-        ree::Value::String(self.as_str().into())
+    fn into_value(self) -> r_engine::Value {
+        r_engine::Value::String(self.as_str().into())
     }
 }
 
 impl DataType for Vector3 {
-    fn from_value(value: &ree::Value) -> Option<Self> {
+    fn from_value(value: &r_engine::Value) -> Option<Self> {
         match value {
-            ree::Value::Vector3(v) => Some(*v),
+            r_engine::Value::Vector3(v) => Some(*v),
             _ => None,
         }
     }
 
-    fn into_value(self) -> ree::Value {
-        ree::Value::Vector3(self)
+    fn into_value(self) -> r_engine::Value {
+        r_engine::Value::Vector3(self)
     }
 }
 
 impl DataType for Color3 {
-    fn from_value(value: &ree::Value) -> Option<Self> {
+    fn from_value(value: &r_engine::Value) -> Option<Self> {
         match value {
-            ree::Value::Color3(c) => Some(*c),
+            r_engine::Value::Color3(c) => Some(*c),
             _ => None,
         }
     }
 
-    fn into_value(self) -> ree::Value {
-        ree::Value::Color3(self)
+    fn into_value(self) -> r_engine::Value {
+        r_engine::Value::Color3(self)
     }
 }
 
 impl DataType for CFrame {
-    fn from_value(value: &ree::Value) -> Option<Self> {
+    fn from_value(value: &r_engine::Value) -> Option<Self> {
         match value {
-            ree::Value::Dom(variant) => match &**variant {
+            r_engine::Value::Dom(variant) => match &**variant {
                 Variant::CFrame(cf) => Some(*cf),
                 _ => None,
             },
@@ -81,7 +81,7 @@ impl DataType for CFrame {
         }
     }
 
-    fn into_value(self) -> ree::Value {
-        ree::Value::Dom(Variant::CFrame(self).into())
+    fn into_value(self) -> r_engine::Value {
+        r_engine::Value::Dom(Variant::CFrame(self).into())
     }
 }

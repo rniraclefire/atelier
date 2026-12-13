@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
@@ -15,8 +14,8 @@ egui.workspace = true
 glam.workspace = true
 log.workspace = true
 rbx_dom_weak.workspace = true
-ror.workspace = true
-ror_assets.workspace = true
+r-object.workspace = true
+r-object-assets.workspace = true
 
 [lints]
 workspace = true

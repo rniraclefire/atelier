@@ -2,7 +2,7 @@ use crate::{Place, command::Command, history::History};
 
 pub struct Session {
     pub place: Place,
-    pub selection: Vec<ree::InstanceId>,
+    pub selection: Vec<r_engine::InstanceId>,
     pending: Vec<Command>,
     history: History,
 }
@@ -21,7 +21,7 @@ impl Session {
         &self.place
     }
 
-    pub fn selection(&self) -> &[ree::InstanceId] {
+    pub fn selection(&self) -> &[r_engine::InstanceId] {
         &self.selection
     }
 

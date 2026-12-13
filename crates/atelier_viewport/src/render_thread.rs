@@ -1,6 +1,6 @@
 use anyhow::Context as _;
 use eframe::wgpu;
-use ror::{
+use r_object::{
     render::{Renderer, ViewRequest},
     scene::Scene,
 };

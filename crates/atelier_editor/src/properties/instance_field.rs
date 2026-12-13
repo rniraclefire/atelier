@@ -6,7 +6,7 @@ use atelier_ui::{
 };
 
 pub struct InstanceField<'a> {
-    pub value: &'a mut ree::Value,
+    pub value: &'a mut r_engine::Value,
     pub place: &'a Place,
     pub mixed: bool,
     pub picking: bool,
@@ -22,7 +22,7 @@ impl InstanceField<'_> {
     pub fn show(self, ui: &mut egui::Ui) -> InstanceResponse {
         let theme = Theme::of(ui);
         let target = match &*self.value {
-            ree::Value::Instance(id) if !self.mixed && self.place.exists(*id) => Some(*id),
+            r_engine::Value::Instance(id) if !self.mixed && self.place.exists(*id) => Some(*id),
             _ => None,
         };
 
@@ -57,7 +57,7 @@ impl InstanceField<'_> {
             );
 
             if clear.clicked() {
-                *self.value = ree::Value::Nil;
+                *self.value = r_engine::Value::Nil;
                 response.mark_changed();
             }
 

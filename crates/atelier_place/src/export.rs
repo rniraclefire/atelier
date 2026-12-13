@@ -1,7 +1,7 @@
 use crate::Place;
 use std::collections::HashMap;
 
-type Copies = HashMap<ree::InstanceId, rbx_dom_weak::types::Ref>;
+type Copies = HashMap<r_engine::InstanceId, rbx_dom_weak::types::Ref>;
 
 impl Place {
     pub fn to_weak_dom(&self) -> rbx_dom_weak::WeakDom {
@@ -10,7 +10,7 @@ impl Place {
 
         let dom = self.dom();
         let reflection = self.reflection();
-        let resolve = |other: ree::InstanceId| copies.get(&other).copied();
+        let resolve = |other: r_engine::InstanceId| copies.get(&other).copied();
         let mut schemas = HashMap::new();
 
         for (&id, &copy) in &copies {
@@ -20,7 +20,7 @@ impl Place {
 
             let class = dom.class_of(id);
             let schema = schemas.entry(class).or_insert_with(|| {
-                ree::record::encode::serialized_properties(&reflection.class(class).name)
+                r_engine::record::encode::serialized_properties(&reflection.class(class).name)
                     .into_iter()
                     .filter(|(property, _)| *property != "Name")
                     .filter_map(|(property, data_type)| {
@@ -35,9 +35,9 @@ impl Place {
                 };
 
                 if let Some(variant) =
-                    ree::record::encode::to_variant(self.engine(), value, *data_type, &resolve)
+                    r_engine::record::encode::to_variant(self.engine(), value, *data_type, &resolve)
                 {
-                    target.properties.insert(property.as_ref().into(), variant);
+                    target.properties.insert((*property).into(), variant);
                 }
             }
 
@@ -51,7 +51,7 @@ impl Place {
         weak
     }
 
-    fn copy_tree(&self, weak: &mut rbx_dom_weak::WeakDom, root: ree::InstanceId) -> Copies {
+    fn copy_tree(&self, weak: &mut rbx_dom_weak::WeakDom, root: r_engine::InstanceId) -> Copies {
         let dom = self.dom();
         let reflection = self.reflection();
         let mut copies = HashMap::new();

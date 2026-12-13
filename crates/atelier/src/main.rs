@@ -5,7 +5,7 @@ use std::sync::Arc;
 fn main() -> anyhow::Result<()> {
     env_logger::init();
 
-    let gpu = Arc::new(ror::render::gpu::Gpu::new().expect("no usable GPU"));
+    let gpu = Arc::new(r_object::render::gpu::Gpu::new().expect("no usable GPU"));
     gpu.device.set_device_lost_callback(|reason, message| {
         log::error!("lost gpu device: {reason:?}: {message}");
     });

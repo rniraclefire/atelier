@@ -12,14 +12,14 @@ pub struct ExplorerTree<'a> {
     pub place: &'a Place,
     pub picker: &'a Picker,
     pub inserter: &'a Inserter,
-    pub add: &'a Cell<Option<(ree::InstanceId, egui::Pos2)>>,
+    pub add: &'a Cell<Option<(r_engine::InstanceId, egui::Pos2)>>,
     pub icons: &'a mut ClassIcons,
     pub search: Option<&'a Search>,
     pub rows: Rows<'a>,
 }
 
 impl ExplorerTree<'_> {
-    pub fn build_roots(&mut self, builder: &mut egui_ltreeview::TreeViewBuilder<ree::InstanceId>) {
+    pub fn build_roots(&mut self, builder: &mut egui_ltreeview::TreeViewBuilder<r_engine::InstanceId>) {
         let roots = match self.search {
             Some(search) => search.roots.clone(),
             None => self.place.children(self.place.world().game),
@@ -32,8 +32,8 @@ impl ExplorerTree<'_> {
 
     fn build(
         &mut self,
-        builder: &mut egui_ltreeview::TreeViewBuilder<ree::InstanceId>,
-        id: ree::InstanceId,
+        builder: &mut egui_ltreeview::TreeViewBuilder<r_engine::InstanceId>,
+        id: r_engine::InstanceId,
     ) {
         let rows = self.rows;
         let name = self.place.name(id);

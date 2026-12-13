@@ -3,24 +3,24 @@ use crate::session::Session;
 #[derive(Clone, Debug)]
 pub enum Command {
     Insert {
-        parents: Vec<ree::InstanceId>,
-        class: ree::ClassId,
+        parents: Vec<r_engine::InstanceId>,
+        class: r_engine::ClassId,
     },
 
-    SetSelection(Vec<ree::InstanceId>),
+    SetSelection(Vec<r_engine::InstanceId>),
 
     SetProperty {
-        id: ree::InstanceId,
-        name: ree::NameId,
-        value: ree::Value,
+        id: r_engine::InstanceId,
+        name: r_engine::NameId,
+        value: r_engine::Value,
     },
 
     Reparent {
-        ids: Vec<ree::InstanceId>,
-        parent: ree::InstanceId,
+        ids: Vec<r_engine::InstanceId>,
+        parent: r_engine::InstanceId,
     },
 
-    Destroy(Vec<ree::InstanceId>),
+    Destroy(Vec<r_engine::InstanceId>),
 
     Batch(Vec<Self>),
 }
@@ -117,7 +117,7 @@ impl Command {
         }
     }
 
-    fn restore_parents(session: &Session, ids: &[ree::InstanceId]) -> Self {
+    fn restore_parents(session: &Session, ids: &[r_engine::InstanceId]) -> Self {
         Self::Batch(
             ids.iter()
                 .filter_map(|&id| {

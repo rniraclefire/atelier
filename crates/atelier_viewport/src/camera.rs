@@ -1,7 +1,7 @@
 use atelier_place::{Place, compound::cframe::CFrameExt as _, number::Narrow};
 use glam::{Vec3, vec3};
 use rbx_dom_weak::types::CFrame;
-use ror::render::{ViewRequest, camera::CameraSpec};
+use r_object::render::{ViewRequest, camera::CameraSpec};
 
 pub struct CameraView {
     pub cframe: CFrame,

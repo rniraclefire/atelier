@@ -18,18 +18,18 @@ use atelier_ui::{text_field::TextField, theme::Theme, toolbar::Toolbar};
 #[derive(Clone, PartialEq, Eq, Hash)]
 enum Node {
     Category(String),
-    Property(ree::NameId),
-    Component(ree::NameId, Vec<usize>),
+    Property(r_engine::NameId),
+    Component(r_engine::NameId, Vec<usize>),
 }
 
 #[derive(Default)]
 struct Edits {
-    changes: Vec<(ree::NameId, ree::Value)>,
-    pick: Option<(ree::NameId, Box<str>)>,
+    changes: Vec<(r_engine::NameId, r_engine::Value)>,
+    pick: Option<(r_engine::NameId, Box<str>)>,
 }
 
 impl Edits {
-    fn apply(self, session: &mut Session, picker: &mut Picker, ids: &[ree::InstanceId]) {
+    fn apply(self, session: &mut Session, picker: &mut Picker, ids: &[r_engine::InstanceId]) {
         if let Some((name, class)) = self.pick {
             picker.toggle(ids, name, class);
         }
@@ -50,14 +50,14 @@ impl Edits {
 
 #[derive(Clone, Copy)]
 struct Field {
-    name: ree::NameId,
+    name: r_engine::NameId,
     read_only: bool,
 }
 
 struct PropertyTree<'a> {
     place: &'a Place,
     picker: &'a Picker,
-    ids: &'a [ree::InstanceId],
+    ids: &'a [r_engine::InstanceId],
     edits: Edits,
 }
 
@@ -153,7 +153,7 @@ impl PropertyTree<'_> {
         field: Field,
         path: &mut Vec<usize>,
         label: &str,
-        value: &mut ree::Value,
+        value: &mut r_engine::Value,
         mixed: bool,
     ) -> bool {
         let node = if path.is_empty() {

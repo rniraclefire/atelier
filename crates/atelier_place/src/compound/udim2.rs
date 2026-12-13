@@ -21,15 +21,15 @@ impl Compound for UDim2 {
         ))
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         vec![
-            ("X", ree::Value::UDim(self.x)),
-            ("Y", ree::Value::UDim(self.y)),
+            ("X", r_engine::Value::UDim(self.x)),
+            ("Y", r_engine::Value::UDim(self.y)),
         ]
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
-        let ree::Value::UDim(udim) = component else {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
+        let r_engine::Value::UDim(udim) = component else {
             return;
         };
 

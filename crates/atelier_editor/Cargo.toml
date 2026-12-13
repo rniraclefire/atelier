@@ -4,7 +4,6 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-authors.workspace = true
 
 [dependencies]
 anyhow.workspace = true
@@ -16,7 +15,7 @@ egui.workspace = true
 egui_ltreeview.workspace = true
 egui_tiles.workspace = true
 include_dir.workspace = true
-ree.workspace = true
+r-engine.workspace = true
 
 [lints]
 workspace = true

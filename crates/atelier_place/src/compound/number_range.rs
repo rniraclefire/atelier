@@ -21,14 +21,14 @@ impl Compound for NumberRange {
         Some(Self::new(min.to_f32(), max.to_f32()))
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         vec![
-            ("Min", ree::Value::Number(self.min.into())),
-            ("Max", ree::Value::Number(self.max.into())),
+            ("Min", r_engine::Value::Number(self.min.into())),
+            ("Max", r_engine::Value::Number(self.max.into())),
         ]
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
         let Some(n) = f64::from_value(component).map(|n| n.to_f32()) else {
             return;
         };

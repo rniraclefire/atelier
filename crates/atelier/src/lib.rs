@@ -38,7 +38,7 @@ impl App {
 
     pub fn new(
         cc: &eframe::CreationContext,
-        gpu: Arc<ror::render::gpu::Gpu>,
+        gpu: Arc<r_object::render::gpu::Gpu>,
     ) -> anyhow::Result<Self> {
         egui_extras::install_image_loaders(&cc.egui_ctx);
         Theme::default().install(&cc.egui_ctx);
@@ -47,7 +47,7 @@ impl App {
         recents.prune_missing();
 
         let state_dir = eframe::storage_dir(Self::ID).unwrap_or_else(|| ".atelier".into());
-        let assets = ror_assets::AssetConfig::new(state_dir.join("ror"));
+        let assets = r_object_assets::AssetConfig::new(state_dir.join("ror"));
         let graphics = Graphics::new(gpu, cc, assets)?;
 
         let mut keymap =

@@ -3,16 +3,16 @@ use atelier_ui::commit_field::CommitField;
 
 pub struct ValueEditor<'a> {
     pub id: egui::Id,
-    pub value: &'a mut ree::Value,
-    pub reflection: &'a ree::Reflection,
+    pub value: &'a mut r_engine::Value,
+    pub reflection: &'a r_engine::Reflection,
     pub mixed: bool,
 }
 
 impl ValueEditor<'_> {
     fn is_text(&self) -> bool {
         match &*self.value {
-            ree::Value::Number(_) => self.mixed,
-            ree::Value::Bool(_) | ree::Value::EnumItem(_) | ree::Value::Color3(_) => false,
+            r_engine::Value::Number(_) => self.mixed,
+            r_engine::Value::Bool(_) | r_engine::Value::EnumItem(_) | r_engine::Value::Color3(_) => false,
             other => other.format().is_some(),
         }
     }
@@ -48,7 +48,7 @@ impl egui::Widget for &mut ValueEditor<'_> {
         let mixed = self.mixed;
 
         match &mut *self.value {
-            ree::Value::Bool(v) => {
+            r_engine::Value::Bool(v) => {
                 let text = if mixed {
                     "Mixed"
                 } else if *v {
@@ -65,19 +65,19 @@ impl egui::Widget for &mut ValueEditor<'_> {
                 response
             }
 
-            ree::Value::Color3(v) => {
+            r_engine::Value::Color3(v) => {
                 let mut rgb = [v.r, v.g, v.b];
                 let response = ui.color_edit_button_rgb(&mut rgb);
                 [v.r, v.g, v.b] = rgb;
                 response
             }
 
-            ree::Value::Number(v) => {
+            r_engine::Value::Number(v) => {
                 ui.spacing_mut().interact_size.x = ui.available_width();
                 ui.add(egui::DragValue::new(v).custom_formatter(|n, _| n.format()))
             }
 
-            ree::Value::EnumItem(v) => {
+            r_engine::Value::EnumItem(v) => {
                 let reflection = self.reflection;
                 let info = reflection.enum_item_info(*v);
                 let selected = if mixed { "" } else { info.name.as_ref() };

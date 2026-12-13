@@ -17,15 +17,15 @@ use atelier_place::{Place, command::Command, session::Session};
 use atelier_ui::{text_field::TextField, theme::Theme, toolbar::Toolbar};
 use std::cell::Cell;
 
-type TreeAction = egui_ltreeview::Action<ree::InstanceId>;
-type DragAndDrop = egui_ltreeview::DragAndDrop<ree::InstanceId>;
+type TreeAction = egui_ltreeview::Action<r_engine::InstanceId>;
+type DragAndDrop = egui_ltreeview::DragAndDrop<r_engine::InstanceId>;
 
 #[derive(Default)]
 pub struct Explorer {
     search: String,
     filter: Option<Search>,
-    tree: egui_ltreeview::TreeViewState<ree::InstanceId>,
-    results: egui_ltreeview::TreeViewState<ree::InstanceId>,
+    tree: egui_ltreeview::TreeViewState<r_engine::InstanceId>,
+    results: egui_ltreeview::TreeViewState<r_engine::InstanceId>,
     icons: ClassIcons,
 }
 

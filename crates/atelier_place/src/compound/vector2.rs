@@ -19,14 +19,14 @@ impl Compound for Vector2 {
         Some(Self::new(x.to_f32(), y.to_f32()))
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         vec![
-            ("X", ree::Value::Number(self.x.into())),
-            ("Y", ree::Value::Number(self.y.into())),
+            ("X", r_engine::Value::Number(self.x.into())),
+            ("Y", r_engine::Value::Number(self.y.into())),
         ]
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
         let Some(n) = f64::from_value(component).map(|n| n.to_f32()) else {
             return;
         };

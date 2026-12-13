@@ -2,19 +2,19 @@ use crate::{
     compound::{Compound as _, CompoundValue},
     number::Number as _,
 };
-use ree::value::ContentValue;
+use r_engine::value::ContentValue;
 use std::rc::Rc;
 
 pub trait ValueExt: Sized {
     fn format(&self) -> Option<String>;
     fn parse_like(&self, text: &str) -> Option<Self>;
-    fn components(&self) -> Vec<(&'static str, ree::Value)>;
-    fn set_component(&mut self, index: usize, component: &ree::Value);
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)>;
+    fn set_component(&mut self, index: usize, component: &r_engine::Value);
     fn summary(&self) -> String;
     fn same_as(&self, other: &Self) -> bool;
 }
 
-impl ValueExt for ree::Value {
+impl ValueExt for r_engine::Value {
     fn format(&self) -> Option<String> {
         match self {
             Self::Number(n) => Some(n.format()),
@@ -42,13 +42,13 @@ impl ValueExt for ree::Value {
         }
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         CompoundValue::of(self)
             .map(|compound| compound.components())
             .unwrap_or_default()
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
         let Some(mut compound) = CompoundValue::of(self) else {
             return;
         };

@@ -3,7 +3,7 @@ use crate::{
     number::{Narrow as _, Numbers},
 };
 use rbx_dom_weak::types::{CFrame, Matrix3, Vector3};
-use ree::world::frame;
+use r_engine::world::frame;
 
 pub trait CFrameExt: Sized {
     fn to_affine(&self) -> glam::Affine3A;
@@ -62,18 +62,18 @@ impl Compound for CFrame {
         })
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         vec![
-            ("Position", ree::Value::Vector3(self.position)),
+            ("Position", r_engine::Value::Vector3(self.position)),
             (
                 "Orientation",
-                ree::Value::Vector3(self.orientation_degrees()),
+                r_engine::Value::Vector3(self.orientation_degrees()),
             ),
         ]
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
-        let ree::Value::Vector3(vector) = component else {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
+        let r_engine::Value::Vector3(vector) = component else {
             return;
         };
 

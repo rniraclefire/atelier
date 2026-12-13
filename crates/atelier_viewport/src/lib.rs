@@ -20,7 +20,7 @@ pub struct Viewport {
     camera: Option<Freecam>,
     scene: SceneCache,
     thread: Option<RenderThread>,
-    submitted: Option<(Arc<ror::scene::Scene>, [u32; 2])>,
+    submitted: Option<(Arc<r_object::scene::Scene>, [u32; 2])>,
     texture: Texture,
     waiting: Option<Instant>,
 }

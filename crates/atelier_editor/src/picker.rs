@@ -1,8 +1,8 @@
 use atelier_place::{Place, command::Command, session::Session};
 
 struct Pick {
-    ids: Vec<ree::InstanceId>,
-    name: ree::NameId,
+    ids: Vec<r_engine::InstanceId>,
+    name: r_engine::NameId,
     class: Box<str>,
 }
 
@@ -16,17 +16,17 @@ impl Picker {
         self.pick.is_some()
     }
 
-    pub fn is_picking(&self, name: ree::NameId) -> bool {
+    pub fn is_picking(&self, name: r_engine::NameId) -> bool {
         self.pick.as_ref().is_some_and(|pick| pick.name == name)
     }
 
-    pub fn accepts(&self, place: &Place, target: ree::InstanceId) -> bool {
+    pub fn accepts(&self, place: &Place, target: r_engine::InstanceId) -> bool {
         self.pick
             .as_ref()
             .is_some_and(|pick| place.is_a(target, &pick.class))
     }
 
-    pub fn toggle(&mut self, ids: &[ree::InstanceId], name: ree::NameId, class: Box<str>) {
+    pub fn toggle(&mut self, ids: &[r_engine::InstanceId], name: r_engine::NameId, class: Box<str>) {
         self.pick = match self.pick.take() {
             Some(pick) if pick.name == name => None,
             _ => Some(Pick {
@@ -41,7 +41,7 @@ impl Picker {
         self.pick = None;
     }
 
-    pub fn pick(&mut self, session: &mut Session, target: ree::InstanceId) {
+    pub fn pick(&mut self, session: &mut Session, target: r_engine::InstanceId) {
         if !self.accepts(session.place(), target) {
             return;
         }
@@ -55,7 +55,7 @@ impl Picker {
                 .map(|id| Command::SetProperty {
                     id,
                     name,
-                    value: ree::Value::Instance(target),
+                    value: r_engine::Value::Instance(target),
                 })
                 .collect(),
         ));

@@ -1,5 +1,5 @@
 use atelier_place::{Place, version::DomVersion};
-use ror::scene::{Playback, Scene, extract::extract, load::Document};
+use r_object::scene::{Playback, Scene, extract::extract, load::Document};
 use std::{
     sync::Arc,
     time::{Duration, Instant},

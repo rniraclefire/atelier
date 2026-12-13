@@ -19,14 +19,14 @@ impl Compound for UDim {
         Some(Self::new(scale.to_f32(), offset.to_i32()))
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         vec![
-            ("Scale", ree::Value::Number(self.scale.into())),
-            ("Offset", ree::Value::Number(self.offset.into())),
+            ("Scale", r_engine::Value::Number(self.scale.into())),
+            ("Offset", r_engine::Value::Number(self.offset.into())),
         ]
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
         let Some(n) = f64::from_value(component) else {
             return;
         };

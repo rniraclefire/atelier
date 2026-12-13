@@ -5,7 +5,7 @@ static ROBLOX_CUSTOM: include_dir::Dir<'static> =
 
 #[derive(Default)]
 pub struct ClassIcons {
-    cache: HashMap<ree::ClassId, Option<egui::ImageSource<'static>>>,
+    cache: HashMap<r_engine::ClassId, Option<egui::ImageSource<'static>>>,
 }
 
 impl ClassIcons {
@@ -14,8 +14,8 @@ impl ClassIcons {
 
     pub fn get(
         &mut self,
-        reflection: &ree::Reflection,
-        class: ree::ClassId,
+        reflection: &r_engine::Reflection,
+        class: r_engine::ClassId,
     ) -> Option<egui::ImageSource<'static>> {
         self.cache
             .entry(class)

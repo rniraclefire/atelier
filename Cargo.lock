@@ -204,9 +204,9 @@ dependencies = [
  "egui_extras",
  "env_logger",
  "log",
+ "r-object",
+ "r-object-assets",
  "rfd",
- "ror",
- "ror-assets",
  "wgpu",
 ]
 
@@ -250,8 +250,16 @@ dependencies = [
  "egui_ltreeview",
  "egui_tiles",
  "include_dir",
- "roblox-engine-emulator",
+ "r-engine",
 ]
+
+[[package]]
+name = "atelier_explorer"
+version = "0.1.0"
+
+[[package]]
+name = "atelier_output"
+version = "0.1.0"
 
 [[package]]
 name = "atelier_place"
@@ -260,10 +268,14 @@ dependencies = [
  "anyhow",
  "glam",
  "log",
+ "r-engine",
  "rbx_binary 2.0.1",
  "rbx_dom_weak",
- "roblox-engine-emulator",
 ]
+
+[[package]]
+name = "atelier_properties"
+version = "0.1.0"
 
 [[package]]
 name = "atelier_ui"
@@ -284,9 +296,9 @@ dependencies = [
  "egui",
  "glam",
  "log",
+ "r-object",
+ "r-object-assets",
  "rbx_dom_weak",
- "ror",
- "ror-assets",
 ]
 
 [[package]]
@@ -2273,8 +2285,8 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "luau0-src"
-version = "0.22.0+luau749"
-source = "git+https://github.com/Anime-Vanguards/roblox-engine-emulator?tag=v0.23.0#fbe428221cb4f6486562d3247fdd00116452a6d0"
+version = "0.22.0+luau750"
+source = "git+https://github.com/Anime-Vanguards/r-engine?tag=v0.27.0#64c30fa2fc846a62296854dc6d176a589478f8f0"
 dependencies = [
  "cc",
 ]
@@ -2282,24 +2294,24 @@ dependencies = [
 [[package]]
 name = "lune-roblox"
 version = "0.3.4"
-source = "git+https://github.com/Anime-Vanguards/roblox-engine-emulator?tag=v0.23.0#fbe428221cb4f6486562d3247fdd00116452a6d0"
+source = "git+https://github.com/Anime-Vanguards/r-engine?tag=v0.27.0#64c30fa2fc846a62296854dc6d176a589478f8f0"
 dependencies = [
  "glam",
  "lune-utils",
  "mlua",
  "rand 0.9.5",
- "rbx_binary 2.0.1",
+ "rbx_binary 3.0.1",
  "rbx_dom_weak",
- "rbx_reflection 6.1.0",
- "rbx_reflection_database 2.0.2+roblox-700",
- "rbx_xml 2.0.1",
+ "rbx_reflection 7.0.0",
+ "rbx_reflection_database 3.0.1+roblox-741",
+ "rbx_xml",
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "lune-utils"
 version = "0.3.4"
-source = "git+https://github.com/Anime-Vanguards/roblox-engine-emulator?tag=v0.23.0#fbe428221cb4f6486562d3247fdd00116452a6d0"
+source = "git+https://github.com/Anime-Vanguards/r-engine?tag=v0.27.0#64c30fa2fc846a62296854dc6d176a589478f8f0"
 dependencies = [
  "console",
  "dunce",
@@ -2445,7 +2457,7 @@ dependencies = [
 [[package]]
 name = "mlua-sys"
 version = "0.13.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-engine-emulator?tag=v0.23.0#fbe428221cb4f6486562d3247fdd00116452a6d0"
+source = "git+https://github.com/Anime-Vanguards/r-engine?tag=v0.27.0#64c30fa2fc846a62296854dc6d176a589478f8f0"
 dependencies = [
  "cc",
  "cfg-if",
@@ -3269,6 +3281,153 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
+name = "r-engine"
+version = "0.27.0"
+source = "git+https://github.com/Anime-Vanguards/r-engine?tag=v0.27.0#64c30fa2fc846a62296854dc6d176a589478f8f0"
+dependencies = [
+ "base64 0.13.1",
+ "cc",
+ "chrono",
+ "glam",
+ "jsonc-parser",
+ "lune-roblox",
+ "mimalloc",
+ "mlua",
+ "mlua-sys",
+ "png",
+ "r-object-archive 0.24.0",
+ "r-object-mesh 0.24.0",
+ "rayon",
+ "rbx_binary 3.0.1",
+ "rbx_dom_weak",
+ "rbx_reflection 7.0.0",
+ "rbx_reflection_database 3.0.1+roblox-741",
+ "rbx_xml",
+ "rustc-hash 2.1.3",
+ "serde",
+ "serde_json",
+ "sha2",
+ "symphonia",
+ "toml 0.5.11",
+ "yaml-rust2",
+ "zstd",
+]
+
+[[package]]
+name = "r-object"
+version = "0.25.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?tag=v0.25.0#be7ea67d15aaee8682091b5b93ff527cd7cb7244"
+dependencies = [
+ "anyhow",
+ "ash",
+ "blake3",
+ "bytemuck",
+ "clap",
+ "crc32fast",
+ "foldhash 0.2.0",
+ "glam",
+ "libloading",
+ "libmimalloc-sys",
+ "lz4_flex 0.13.2",
+ "mimalloc",
+ "parking_lot",
+ "png",
+ "pollster 0.4.0",
+ "r-object-archive 0.25.0",
+ "r-object-assets",
+ "r-object-image",
+ "r-object-mesh 0.25.0",
+ "rayon",
+ "rbx_binary 3.0.1",
+ "rbx_dom_weak",
+ "rbx_reflection 7.0.0",
+ "rbx_reflection_database 3.0.1+roblox-741",
+ "rbx_xml",
+ "serde",
+ "serde_json",
+ "wgpu",
+ "windows-sys 0.61.2",
+ "zstd",
+]
+
+[[package]]
+name = "r-object-archive"
+version = "0.24.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?rev=8685a50464bab12cfbde320339b501f40e92a382#8685a50464bab12cfbde320339b501f40e92a382"
+dependencies = [
+ "blake3",
+ "crc32fast",
+ "lz4_flex 0.13.2",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zstd",
+]
+
+[[package]]
+name = "r-object-archive"
+version = "0.25.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?tag=v0.25.0#be7ea67d15aaee8682091b5b93ff527cd7cb7244"
+dependencies = [
+ "blake3",
+ "crc32fast",
+ "lz4_flex 0.13.2",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zstd",
+]
+
+[[package]]
+name = "r-object-assets"
+version = "0.25.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?tag=v0.25.0#be7ea67d15aaee8682091b5b93ff527cd7cb7244"
+dependencies = [
+ "blake3",
+ "flate2",
+ "parking_lot",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "ureq",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "r-object-image"
+version = "0.25.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?tag=v0.25.0#be7ea67d15aaee8682091b5b93ff527cd7cb7244"
+dependencies = [
+ "flate2",
+ "image",
+ "png",
+ "thiserror 2.0.21",
+ "zstd",
+]
+
+[[package]]
+name = "r-object-mesh"
+version = "0.24.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?rev=8685a50464bab12cfbde320339b501f40e92a382#8685a50464bab12cfbde320339b501f40e92a382"
+dependencies = [
+ "draco-core",
+ "lz4_flex 0.13.2",
+ "thiserror 2.0.21",
+ "zstd",
+]
+
+[[package]]
+name = "r-object-mesh"
+version = "0.25.0"
+source = "git+https://github.com/Anime-Vanguards/r-object?tag=v0.25.0#be7ea67d15aaee8682091b5b93ff527cd7cb7244"
+dependencies = [
+ "draco-core",
+ "lz4_flex 0.13.2",
+ "thiserror 2.0.21",
+ "zstd",
+]
+
+[[package]]
 name = "rand"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3470,21 +3629,6 @@ dependencies = [
 
 [[package]]
 name = "rbx_xml"
-version = "2.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0cbaf53b44c9cc0fad1e5dc8ac63fb32fa0ecaa26d32b269cebe4dca8b7b4de"
-dependencies = [
- "ahash",
- "base64 0.13.1",
- "log",
- "rbx_dom_weak",
- "rbx_reflection 6.1.0",
- "rbx_reflection_database 2.0.2+roblox-700",
- "xml-rs 0.8.29",
-]
-
-[[package]]
-name = "rbx_xml"
 version = "3.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "df4dba3154bef50fe1ba41cf06a066b9cd33bcfbf1c103e8db0818d8b4528b31"
@@ -3495,7 +3639,7 @@ dependencies = [
  "rbx_dom_weak",
  "rbx_reflection 7.0.0",
  "rbx_reflection_database 3.0.1+roblox-741",
- "xml-rs 1.0.0",
+ "xml-rs",
 ]
 
 [[package]]
@@ -3649,39 +3793,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "roblox-engine-emulator"
-version = "0.23.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-engine-emulator?tag=v0.23.0#fbe428221cb4f6486562d3247fdd00116452a6d0"
-dependencies = [
- "base64 0.13.1",
- "cc",
- "chrono",
- "glam",
- "jsonc-parser",
- "lune-roblox",
- "mimalloc",
- "mlua",
- "mlua-sys",
- "png",
- "rayon",
- "rbx_binary 2.0.1",
- "rbx_dom_weak",
- "rbx_reflection 6.1.0",
- "rbx_reflection_database 2.0.2+roblox-700",
- "rbx_xml 2.0.1",
- "ror-archive 0.16.0",
- "ror-mesh 0.16.0",
- "rustc-hash 2.1.3",
- "serde",
- "serde_json",
- "sha2",
- "symphonia",
- "toml 0.5.11",
- "yaml-rust2",
- "zstd",
-]
-
-[[package]]
 name = "ron"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3692,120 +3803,6 @@ dependencies = [
  "serde",
  "serde_derive",
  "unicode-ident",
-]
-
-[[package]]
-name = "ror"
-version = "0.22.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?tag=v0.22.0#d717386d3aae068e273e087d3ff4830abbc4d532"
-dependencies = [
- "anyhow",
- "ash",
- "blake3",
- "bytemuck",
- "clap",
- "crc32fast",
- "foldhash 0.2.0",
- "glam",
- "libloading",
- "libmimalloc-sys",
- "lz4_flex 0.13.2",
- "mimalloc",
- "parking_lot",
- "png",
- "pollster 0.4.0",
- "rayon",
- "rbx_binary 3.0.1",
- "rbx_dom_weak",
- "rbx_reflection 7.0.0",
- "rbx_reflection_database 3.0.1+roblox-741",
- "rbx_xml 3.0.1",
- "ror-archive 0.22.0",
- "ror-assets",
- "ror-image",
- "ror-mesh 0.22.0",
- "serde",
- "serde_json",
- "wgpu",
- "windows-sys 0.61.2",
- "zstd",
-]
-
-[[package]]
-name = "ror-archive"
-version = "0.16.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?rev=29328df2a776d450acd808ca787fdcb0758858ac#29328df2a776d450acd808ca787fdcb0758858ac"
-dependencies = [
- "blake3",
- "crc32fast",
- "lz4_flex 0.13.2",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "zstd",
-]
-
-[[package]]
-name = "ror-archive"
-version = "0.22.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?tag=v0.22.0#d717386d3aae068e273e087d3ff4830abbc4d532"
-dependencies = [
- "blake3",
- "crc32fast",
- "lz4_flex 0.13.2",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "zstd",
-]
-
-[[package]]
-name = "ror-assets"
-version = "0.22.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?tag=v0.22.0#d717386d3aae068e273e087d3ff4830abbc4d532"
-dependencies = [
- "blake3",
- "flate2",
- "parking_lot",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "ureq",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "ror-image"
-version = "0.22.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?tag=v0.22.0#d717386d3aae068e273e087d3ff4830abbc4d532"
-dependencies = [
- "flate2",
- "image",
- "png",
- "thiserror 2.0.21",
- "zstd",
-]
-
-[[package]]
-name = "ror-mesh"
-version = "0.16.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?rev=29328df2a776d450acd808ca787fdcb0758858ac#29328df2a776d450acd808ca787fdcb0758858ac"
-dependencies = [
- "draco-core",
- "lz4_flex 0.13.2",
- "thiserror 2.0.21",
- "zstd",
-]
-
-[[package]]
-name = "ror-mesh"
-version = "0.22.0"
-source = "git+https://github.com/Anime-Vanguards/roblox-object-renderer?tag=v0.22.0#d717386d3aae068e273e087d3ff4830abbc4d532"
-dependencies = [
- "draco-core",
- "lz4_flex 0.13.2",
- "thiserror 2.0.21",
- "zstd",
 ]
 
 [[package]]
@@ -5352,12 +5349,6 @@ name = "xml"
 version = "1.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2f45bb2c13fec6a6cb4c0f76a7e94839e110a14ec803ec2940777a94c347bc52"
-
-[[package]]
-name = "xml-rs"
-version = "0.8.29"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xml-rs"

@@ -11,8 +11,8 @@ use rbx_dom_weak::types::{CFrame, NumberRange, Rect, UDim, UDim2, Variant, Vecto
 pub trait Compound: Sized {
     fn format(&self) -> String;
     fn parse(&self, text: &str) -> Option<Self>;
-    fn components(&self) -> Vec<(&'static str, ree::Value)>;
-    fn set_component(&mut self, index: usize, component: &ree::Value);
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)>;
+    fn set_component(&mut self, index: usize, component: &r_engine::Value);
 }
 
 #[derive(Clone, Copy)]
@@ -27,15 +27,15 @@ pub enum CompoundValue {
 }
 
 impl CompoundValue {
-    pub fn of(value: &ree::Value) -> Option<Self> {
+    pub fn of(value: &r_engine::Value) -> Option<Self> {
         Some(match value {
-            ree::Value::Vector2(v) => Self::Vector2(*v),
-            ree::Value::Vector3(v) => Self::Vector3(*v),
-            ree::Value::UDim(v) => Self::UDim(*v),
-            ree::Value::UDim2(v) => Self::UDim2(*v),
-            ree::Value::Rect(v) => Self::Rect(*v),
-            ree::Value::NumberRange(v) => Self::NumberRange(*v),
-            ree::Value::Dom(variant) => match &**variant {
+            r_engine::Value::Vector2(v) => Self::Vector2(*v),
+            r_engine::Value::Vector3(v) => Self::Vector3(*v),
+            r_engine::Value::UDim(v) => Self::UDim(*v),
+            r_engine::Value::UDim2(v) => Self::UDim2(*v),
+            r_engine::Value::Rect(v) => Self::Rect(*v),
+            r_engine::Value::NumberRange(v) => Self::NumberRange(*v),
+            r_engine::Value::Dom(variant) => match &**variant {
                 Variant::CFrame(v) => Self::CFrame(*v),
                 _ => return None,
             },
@@ -43,15 +43,15 @@ impl CompoundValue {
         })
     }
 
-    pub fn into_value(self) -> ree::Value {
+    pub fn into_value(self) -> r_engine::Value {
         match self {
-            Self::Vector2(v) => ree::Value::Vector2(v),
-            Self::Vector3(v) => ree::Value::Vector3(v),
-            Self::UDim(v) => ree::Value::UDim(v),
-            Self::UDim2(v) => ree::Value::UDim2(v),
-            Self::Rect(v) => ree::Value::Rect(v),
-            Self::NumberRange(v) => ree::Value::NumberRange(v),
-            Self::CFrame(v) => ree::Value::Dom(Variant::CFrame(v).into()),
+            Self::Vector2(v) => r_engine::Value::Vector2(v),
+            Self::Vector3(v) => r_engine::Value::Vector3(v),
+            Self::UDim(v) => r_engine::Value::UDim(v),
+            Self::UDim2(v) => r_engine::Value::UDim2(v),
+            Self::Rect(v) => r_engine::Value::Rect(v),
+            Self::NumberRange(v) => r_engine::Value::NumberRange(v),
+            Self::CFrame(v) => r_engine::Value::Dom(Variant::CFrame(v).into()),
         }
     }
 }
@@ -81,7 +81,7 @@ impl Compound for CompoundValue {
         }
     }
 
-    fn components(&self) -> Vec<(&'static str, ree::Value)> {
+    fn components(&self) -> Vec<(&'static str, r_engine::Value)> {
         match self {
             Self::Vector2(v) => v.components(),
             Self::Vector3(v) => v.components(),
@@ -93,7 +93,7 @@ impl Compound for CompoundValue {
         }
     }
 
-    fn set_component(&mut self, index: usize, component: &ree::Value) {
+    fn set_component(&mut self, index: usize, component: &r_engine::Value) {
         match self {
             Self::Vector2(v) => v.set_component(index, component),
             Self::Vector3(v) => v.set_component(index, component),
