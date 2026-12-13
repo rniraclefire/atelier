@@ -1,4 +1,5 @@
 use atelier_core::Document;
+use atelier_explorer::Explorer;
 use egui::{Ui, WidgetText};
 use egui_dock::{DockArea, DockState, NodeIndex, Style};
 
@@ -26,9 +27,13 @@ impl Panel {
     }
 }
 
-pub struct Panels;
+#[derive(Default)]
+pub struct Panels {
+    explorer: Explorer,
+}
+
 struct PanelViewer<'a> {
-    document: &'a Document,
+    document: &'a mut Document,
     panels: &'a mut Panels,
 }
 
@@ -40,7 +45,13 @@ impl egui_dock::TabViewer for PanelViewer<'_> {
     }
 
     fn ui(&mut self, ui: &mut Ui, tab: &mut Self::Tab) {
-        ui.label("WIP");
+        match *tab {
+            Panel::Explorer => self.panels.explorer.show(ui, self.document),
+
+            _ => {
+                ui.label("WIP");
+            }
+        };
     }
 }
 
@@ -53,7 +64,12 @@ impl Layout {
     const PROPERTIES_SHARE: f32 = 0.5;
     const OUTPUT_SHARE: f32 = 0.25;
 
-    pub fn show<'a>(&mut self, ui: &mut egui::Ui, document: &'a Document, panels: &'a mut Panels) {
+    pub fn show<'a>(
+        &mut self,
+        ui: &mut egui::Ui,
+        document: &'a mut Document,
+        panels: &'a mut Panels,
+    ) {
         DockArea::new(&mut self.dock)
             .style(Style::from_egui(ui.style()))
             .show_inside(ui, &mut PanelViewer { document, panels });
@@ -62,7 +78,7 @@ impl Layout {
 
 impl Default for Layout {
     fn default() -> Self {
-        let mut dock = DockState::new(vec![Panel::Viewport]);
+        let mut dock = DockState::new(vec![Panel::Viewport, Panel::Assets]);
         let surface = dock.main_surface_mut();
 
         let [viewport, sidebar] = surface.split_left(
@@ -77,7 +93,11 @@ impl Default for Layout {
             vec![Panel::Properties],
         );
 
-        surface.split_below(viewport, 1.0 - Self::OUTPUT_SHARE, vec![Panel::Output]);
+        surface.split_below(
+            viewport,
+            1.0 - Self::OUTPUT_SHARE,
+            vec![Panel::Output, Panel::Animation],
+        );
 
         Self { dock }
     }

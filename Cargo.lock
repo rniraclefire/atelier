@@ -224,6 +224,13 @@ dependencies = [
 [[package]]
 name = "atelier_explorer"
 version = "0.1.0"
+dependencies = [
+ "atelier_core",
+ "atelier_ui",
+ "egui",
+ "egui_ltreeview",
+ "r-engine",
+]
 
 [[package]]
 name = "atelier_home"
@@ -1034,6 +1041,15 @@ dependencies = [
  "duplicate",
  "egui",
  "paste",
+]
+
+[[package]]
+name = "egui_ltreeview"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3866bdabd204d3839ea4f69252207153864adc4f4f49faecdc579b8d9e362ac9"
+dependencies = [
+ "egui",
 ]
 
 [[package]]

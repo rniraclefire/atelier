@@ -26,7 +26,7 @@ impl Atelier {
     pub fn new(cc: &CreationContext, _gpu: Gpu) -> Self {
         let path = PathBuf::from(Atelier::TESTBED);
         Self {
-            screen: Screen::Editor(Box::new(Editor::open(&path))),
+            screen: Screen::Editor(Box::new(Editor::open(&path).expect("failed to open"))),
         }
     }
 

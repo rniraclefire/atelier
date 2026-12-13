@@ -2,6 +2,7 @@ mod dock;
 
 use std::path::Path;
 
+use anyhow::Result;
 use atelier_core::{Document, Place};
 use egui::*;
 
@@ -14,17 +15,17 @@ pub struct Editor {
 }
 
 impl Editor {
-    pub fn open(path: &Path) -> Self {
-        Self {
-            document: Document::new(Place::open(path).expect("failed to open place")),
-            panels: Panels,
+    pub fn open(path: &Path) -> Result<Self> {
+        Ok(Self {
+            document: Document::new(Place::open(path)?),
+            panels: Default::default(),
             layout: Default::default(),
-        }
+        })
     }
 
     pub fn show(&mut self, ctx: &Context) {
         CentralPanel::default().show(&ctx, |ui| {
-            self.layout.show(ui, &self.document, &mut self.panels);
+            self.layout.show(ui, &mut self.document, &mut self.panels);
         });
     }
 }
