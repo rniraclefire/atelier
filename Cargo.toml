@@ -10,9 +10,12 @@ license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 atelier_actions = { path = "crates/atelier_actions" }
-atelier_browser = { path = "crates/atelier_browser" }
 atelier_editor = { path = "crates/atelier_editor" }
+atelier_explorer = { path = "crates/atelier_explorer" }
+atelier_home = { path = "crates/atelier_home" }
+atelier_output = { path = "crates/atelier_output" }
 atelier_place = { path = "crates/atelier_place" }
+atelier_properties = { path = "crates/atelier_properties" }
 atelier_ui = { path = "crates/atelier_ui" }
 atelier_viewport = { path = "crates/atelier_viewport" }
 
@@ -32,10 +35,10 @@ walkdir = "2.5.1"
 
 eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "persistence", "wgpu"] }
 egui = "=0.33.3"
+egui_dock = "0.18"
 egui_extras = { version = "=0.33.0", features = ["image"] }
 egui_ltreeview = "0.6.1"
 egui-phosphor = { version = "0.11", features = ["fill"] }
-egui_tiles = "0.14"
 wgpu = { version = "27.0.1", default-features = false, features = ["dx12", "metal", "std", "vulkan", "wgsl"] }
 
 rbx_binary = "=2.0.1"

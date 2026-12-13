@@ -6,22 +6,6 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
-anyhow.workspace = true
-atelier_actions.workspace = true
-atelier_browser.workspace = true
-atelier_editor.workspace = true
-atelier_place.workspace = true
-atelier_ui.workspace = true
-atelier_viewport.workspace = true
-eframe.workspace = true
-egui.workspace = true
-egui_extras.workspace = true
-env_logger.workspace = true
-log.workspace = true
-rfd.workspace = true
-r-object.workspace = true
-r-object-assets.workspace = true
-wgpu.workspace = true
 
 [lints]
 workspace = true
