@@ -12,6 +12,10 @@ impl Selection {
         self.0.contains(&id)
     }
 
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     pub(crate) fn replace(&mut self, ids: Vec<InstanceId>) -> Vec<InstanceId> {
         std::mem::replace(&mut self.0, ids)
     }

@@ -2,7 +2,7 @@ use atelier_core::Document;
 use atelier_explorer::Explorer;
 use atelier_properties::Properties;
 use atelier_ui::Theme;
-use egui::{Color32, CornerRadius, LayerId, Rect, Stroke, Ui, WidgetText};
+use egui::{Color32, CornerRadius, LayerId, Margin, Rect, Stroke, Ui, WidgetText};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabInteractionStyle, TabViewer};
 
 pub enum Panel {
@@ -104,7 +104,7 @@ impl Layout {
         s.tab.tab_body.stroke = Stroke::NONE;
         s.tab.tab_body.corner_radius = CornerRadius::ZERO;
         s.tab.tab_body.bg_fill = c.background;
-        s.tab.tab_body.inner_margin = theme.margin();
+        s.tab.tab_body.inner_margin = Margin::ZERO;
         s.tab.hline_below_active_tab_name = false;
 
         s.buttons.close_tab_color = c.weak_text;
@@ -148,14 +148,14 @@ impl Layout {
 
         let ctx = ui.ctx();
         let c = &theme.colors;
-        let px = ctx.pixels_per_point().recip();
+        let px = ctx.pixels_per_point().recip() * theme.divider_width;
 
         for button in &viewer.tabs {
             let painter = ctx.layer_painter(button.layer);
             let r = button.rect;
 
             painter.vline(
-                r.right() - px / 2.0,
+                r.right() - px,
                 r.top()..=r.bottom() - px,
                 Stroke::new(px, c.divider),
             );
