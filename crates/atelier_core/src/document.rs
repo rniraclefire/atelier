@@ -33,9 +33,27 @@ impl Document {
         }
     }
 
-    fn apply(&mut self, edit: Edit) -> Edit {
+    fn apply(&mut self, edit: Edit) -> Option<Edit> {
         match edit {
-            Edit::Select(ids) => Edit::Select(self.selection.replace(ids)),
+            Edit::Select(ids) => Some(Edit::Select(self.selection.replace(ids))),
+
+            Edit::SetProperty {
+                instance_id,
+                name_id: property_id,
+                value,
+            } => {
+                let old = self.place().get(instance_id, property_id);
+
+                if let Err(error) = self.place().set(instance_id, property_id, value) {
+                    log::error!("failed to set property: {error:#}");
+                }
+
+                old.map(|value| Edit::SetProperty {
+                    instance_id,
+                    name_id: property_id,
+                    value,
+                })
+            }
         }
     }
 }

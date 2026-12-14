@@ -1,9 +1,13 @@
+mod value;
+
 use std::collections::BTreeMap;
 
-use atelier_core::Document;
+use atelier_core::{Document, Edit};
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
 use r_engine::{InstanceId, NameId};
+
+use crate::value::ValueEditor;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum Node {
@@ -17,11 +21,14 @@ pub struct Properties {
 }
 
 impl Properties {
-    pub fn by_categories(document: &Document, id: InstanceId) -> BTreeMap<String, Vec<NameId>> {
+    pub fn by_categories(
+        document: &Document,
+        instance_id: InstanceId,
+    ) -> BTreeMap<String, Vec<NameId>> {
         let reflection = document.place().reflection();
         let mut by_category: BTreeMap<String, Vec<NameId>> = BTreeMap::new();
 
-        for (_, property_id) in document.place().class(id).properties.iter() {
+        for (_, property_id) in document.place().class(instance_id).properties.iter() {
             let property = reflection.property(*property_id);
             if let Some(category) = property.category()
                 && !property.is_deprecated()
@@ -37,40 +44,60 @@ impl Properties {
         by_category
     }
 
-    pub fn build_property(property_id: NameId, document: &Document) -> NodeBuilder<'_, Node> {
-        let reflection = document.place().reflection();
-        let property = reflection.property(property_id);
-
+    pub fn build_property(
+        document: &mut Document,
+        instance_id: InstanceId,
+        property_id: NameId,
+    ) -> NodeBuilder<'_, Node> {
         NodeBuilder::leaf(Node::Property(property_id)).label_ui(move |ui| {
-            if property.read_only {
-                ui.disable();
+            let edited = {
+                let reflection = document.place().reflection();
+                let property = reflection.property(property_id);
+                let name = property.name;
+
+                if property.read_only {
+                    ui.disable();
+                }
+
+                ui.label(reflection.name(name));
+
+                let max_rect = ui.max_rect();
+                let mut value_ui = ui.new_child(
+                    UiBuilder::new()
+                        .max_rect(Rect::from_min_max(
+                            pos2(max_rect.left() + max_rect.width() / 2.0, max_rect.top()),
+                            max_rect.right_bottom(),
+                        ))
+                        .layout(Layout::left_to_right(Align::Center)),
+                );
+
+                let Some(mut scratch) = document.place().get(instance_id, name) else {
+                    return;
+                };
+
+                let response = value_ui.add(ValueEditor::new(&mut scratch, property));
+                response.changed().then(|| (name, scratch))
+            };
+
+            if let Some((name, value)) = edited {
+                document.push(Edit::SetProperty {
+                    instance_id,
+                    name_id: name,
+                    value,
+                });
             }
-
-            ui.label(reflection.name(property.name));
-
-            let max_rect = ui.max_rect();
-            let mut value_ui = ui.new_child(
-                UiBuilder::new()
-                    .max_rect(Rect::from_min_max(
-                        pos2(max_rect.left() + max_rect.width() / 2.0, max_rect.top()),
-                        max_rect.right_bottom(),
-                    ))
-                    .layout(Layout::left_to_right(Align::Center)),
-            );
-
-            value_ui.label("WIP");
         })
     }
 
-    pub fn build_categories(
+    pub fn build(
+        document: &mut Document,
         builder: &mut TreeViewBuilder<Node>,
-        by_categories: BTreeMap<String, Vec<NameId>>,
-        document: &Document,
+        instance_id: InstanceId,
     ) {
-        for (category, properties) in by_categories {
+        for (category, properties) in Self::by_categories(document, instance_id) {
             builder.dir(Node::Category(category.to_owned()), category);
-            for property in properties {
-                builder.node(Self::build_property(property, document));
+            for property_id in properties {
+                builder.node(Self::build_property(document, instance_id, property_id));
             }
             builder.close_dir();
         }
@@ -95,7 +122,7 @@ impl Properties {
                 .allow_drag_and_drop(false)
                 .allow_multi_selection(false)
                 .show_state(ui, &mut self.tree_state, |builder| {
-                    Self::build_categories(builder, Self::by_categories(document, id), document);
+                    Self::build(document, builder, id)
                 })
         });
     }

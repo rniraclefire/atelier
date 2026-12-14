@@ -1,10 +1,10 @@
-use std::{cell::Ref, path::Path};
-
-use anyhow::{Error, Result};
-use r_engine::{
-    Dom, Emulator, Engine, InstanceId, Reflection, World, project::load_snapshot,
-    reflection::ClassInfo,
+use std::{
+    cell::{Ref, RefMut},
+    path::Path,
 };
+
+use anyhow::{Error, Result, anyhow};
+use r_engine::{project::load_snapshot, reflection::ClassInfo, *};
 
 pub struct Place {
     emulator: Emulator,
@@ -26,8 +26,20 @@ impl Place {
         &self.engine().reflection
     }
 
+    pub fn state(&self) -> Ref<'_, State> {
+        self.engine().state.borrow()
+    }
+
+    pub(crate) fn state_mut(&self) -> RefMut<'_, State> {
+        self.engine().state.borrow_mut()
+    }
+
+    pub fn hooks(&self) -> Ref<'_, Hooks> {
+        self.engine().hooks.borrow()
+    }
+
     pub fn dom(&self) -> Ref<'_, Dom> {
-        Ref::map(self.engine().state.borrow(), |state| &state.dom)
+        Ref::map(self.state(), |state| &state.dom)
     }
 
     pub fn world(&self) -> World {
@@ -41,7 +53,60 @@ impl Place {
             .unwrap_or_default()
     }
 
+    pub fn class_of(&self, id: InstanceId) -> ClassId {
+        self.dom().class_of(id)
+    }
+
     pub fn class(&self, id: InstanceId) -> &ClassInfo {
-        &self.reflection().class(self.dom().class_of(id))
+        &self.reflection().class(self.class_of(id))
+    }
+
+    pub fn get(&self, id: InstanceId, name: NameId) -> Option<Value> {
+        let engine = &self.emulator.engine;
+        let lua: &mlua::Lua = &self.emulator.lua;
+        let getter = engine
+            .behaviors
+            .borrow()
+            .find_getter(&engine.reflection, self.class_of(id), name)
+            .cloned();
+
+        match getter {
+            Some(getter) => getter(lua, engine, id)
+                .ok()
+                .map(|value| lua::convert::from_lua(&value)),
+            None => self.dom().raw_get(id, name).cloned(),
+        }
+    }
+
+    pub fn set(&self, id: InstanceId, name: NameId, value: Value) -> Result<()> {
+        let engine = &self.emulator.engine;
+        let lua: &mlua::Lua = &self.emulator.lua;
+        let setter = engine
+            .behaviors
+            .borrow()
+            .find_setter(&engine.reflection, self.class_of(id), name)
+            .cloned();
+
+        match setter {
+            Some(setter) => {
+                let value = lua::convert::to_lua(lua, engine, &value)
+                    .map_err(|error| anyhow!("{error}"))?;
+
+                setter(lua, engine, id, value).map_err(|flow| anyhow!("{flow:?}"))?;
+            }
+
+            None => {
+                instance::raw_set(
+                    &mut self.state_mut(),
+                    self.reflection(),
+                    &self.hooks(),
+                    id,
+                    name,
+                    value,
+                );
+            }
+        }
+
+        Ok(())
     }
 }

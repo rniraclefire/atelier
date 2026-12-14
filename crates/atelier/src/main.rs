@@ -3,6 +3,8 @@ use atelier::Atelier;
 use r_object::render::gpu::Gpu;
 
 fn main() -> anyhow::Result<()> {
+    env_logger::init();
+
     let gpu = Gpu::new().map_err(Error::msg)?;
 
     eframe::run_native(
