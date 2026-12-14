@@ -1,12 +1,9 @@
-use std::{
-    collections::{BTreeMap, HashMap},
-    ops::Deref,
-};
+use std::collections::BTreeMap;
 
 use atelier_core::Document;
 use egui::*;
-use egui_ltreeview::{TreeView, TreeViewBuilder, TreeViewState};
-use r_engine::{InstanceId, NameId, reflection::PropertyInfo};
+use egui_ltreeview::{NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
+use r_engine::{InstanceId, NameId};
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum Node {
@@ -20,10 +17,7 @@ pub struct Properties {
 }
 
 impl Properties {
-    pub fn collect_properties(
-        document: &Document,
-        id: InstanceId,
-    ) -> BTreeMap<String, Vec<NameId>> {
+    pub fn by_categories(document: &Document, id: InstanceId) -> BTreeMap<String, Vec<NameId>> {
         let reflection = document.place().reflection();
         let mut by_category: BTreeMap<String, Vec<NameId>> = BTreeMap::new();
 
@@ -43,6 +37,45 @@ impl Properties {
         by_category
     }
 
+    pub fn build_property(property_id: NameId, document: &Document) -> NodeBuilder<'_, Node> {
+        let reflection = document.place().reflection();
+        let property = reflection.property(property_id);
+
+        NodeBuilder::leaf(Node::Property(property_id)).label_ui(move |ui| {
+            if property.read_only {
+                ui.disable();
+            }
+
+            ui.label(reflection.name(property.name));
+
+            let max_rect = ui.max_rect();
+            let mut value_ui = ui.new_child(
+                UiBuilder::new()
+                    .max_rect(Rect::from_min_max(
+                        pos2(max_rect.left() + max_rect.width() / 2.0, max_rect.top()),
+                        max_rect.right_bottom(),
+                    ))
+                    .layout(Layout::left_to_right(Align::Center)),
+            );
+
+            value_ui.label("WIP");
+        })
+    }
+
+    pub fn build_categories(
+        builder: &mut TreeViewBuilder<Node>,
+        by_categories: BTreeMap<String, Vec<NameId>>,
+        document: &Document,
+    ) {
+        for (category, properties) in by_categories {
+            builder.dir(Node::Category(category.to_owned()), category);
+            for property in properties {
+                builder.node(Self::build_property(property, document));
+            }
+            builder.close_dir();
+        }
+    }
+
     pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
         let &[id] = document.selection().ids().iter().as_slice() else {
             ui.centered_and_justified(|ui| {
@@ -56,23 +89,13 @@ impl Properties {
             return;
         };
 
-        ScrollArea::both().auto_shrink(false).show(ui, |ui| {
+        ScrollArea::vertical().show(ui, |ui| {
+            self.tree_state.set_selected(Vec::new());
             TreeView::new(ui.make_persistent_id("properties"))
                 .allow_drag_and_drop(false)
                 .allow_multi_selection(false)
                 .show_state(ui, &mut self.tree_state, |builder| {
-                    let reflection = document.place().reflection();
-
-                    for (category, properties) in Self::collect_properties(document, id) {
-                        builder.dir(Node::Category(category.to_owned()), category);
-                        for property in properties {
-                            builder.leaf(
-                                Node::Property(property),
-                                reflection.name(reflection.property(property).name),
-                            );
-                        }
-                        builder.close_dir();
-                    }
+                    Self::build_categories(builder, Self::by_categories(document, id), document);
                 })
         });
     }
