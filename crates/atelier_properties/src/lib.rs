@@ -44,12 +44,21 @@ impl Properties {
         by_category
     }
 
-    pub fn build_property(
-        document: &mut Document,
+    pub fn build_property<'a>(
+        ctx: &Context,
+        document: &'a mut Document,
         instance_id: InstanceId,
         property_id: NameId,
-    ) -> NodeBuilder<'_, Node> {
-        NodeBuilder::leaf(Node::Property(property_id)).label_ui(move |ui| {
+    ) -> NodeBuilder<'a, Node> {
+        let height_id = Id::new(("property_height", property_id));
+        let height = ctx.data(|d| d.get_temp::<f32>(height_id));
+
+        let mut node = NodeBuilder::leaf(Node::Property(property_id));
+        if let Some(height) = height {
+            node = node.height(height);
+        }
+
+        node.label_ui(move |ui| {
             let edited = {
                 let reflection = document.place().reflection();
                 let property = reflection.property(property_id);
@@ -59,13 +68,21 @@ impl Properties {
                     ui.disable();
                 }
 
-                ui.label(reflection.name(name));
-
                 let max_rect = ui.max_rect();
+                let split = max_rect.left() + max_rect.width() / 2.0;
+
+                let name_ui = UiBuilder::new().max_rect(Rect::from_min_max(
+                    max_rect.min,
+                    pos2(split, max_rect.bottom()),
+                ));
+                ui.scope_builder(name_ui, |ui| {
+                    ui.add(Label::new(reflection.name(name)).truncate())
+                });
+
                 let mut value_ui = ui.new_child(
                     UiBuilder::new()
                         .max_rect(Rect::from_min_max(
-                            pos2(max_rect.left() + max_rect.width() / 2.0, max_rect.top()),
+                            pos2(split, max_rect.top()),
                             max_rect.right_bottom(),
                         ))
                         .layout(Layout::left_to_right(Align::Center)),
@@ -76,6 +93,16 @@ impl Properties {
                 };
 
                 let response = value_ui.add(ValueEditor::new(&mut scratch, property));
+
+                let measured = value_ui
+                    .min_rect()
+                    .height()
+                    .max(ui.spacing().interact_size.y);
+                if height != Some(measured) {
+                    ui.data_mut(|d| d.insert_temp(height_id, measured));
+                    ui.ctx().request_discard("property row height changed");
+                }
+
                 response.changed().then(|| (name, scratch))
             };
 
@@ -90,6 +117,7 @@ impl Properties {
     }
 
     pub fn build(
+        ctx: &Context,
         document: &mut Document,
         builder: &mut TreeViewBuilder<Node>,
         instance_id: InstanceId,
@@ -97,7 +125,12 @@ impl Properties {
         for (category, properties) in Self::by_categories(document, instance_id) {
             builder.dir(Node::Category(category.to_owned()), category);
             for property_id in properties {
-                builder.node(Self::build_property(document, instance_id, property_id));
+                builder.node(Self::build_property(
+                    ctx,
+                    document,
+                    instance_id,
+                    property_id,
+                ));
             }
             builder.close_dir();
         }
@@ -116,13 +149,15 @@ impl Properties {
             return;
         };
 
+        let ctx = ui.ctx().clone();
+
         ScrollArea::vertical().show(ui, |ui| {
             self.tree_state.set_selected(Vec::new());
             TreeView::new(ui.make_persistent_id("properties"))
                 .allow_drag_and_drop(false)
                 .allow_multi_selection(false)
                 .show_state(ui, &mut self.tree_state, |builder| {
-                    Self::build(document, builder, id)
+                    Self::build(&ctx, document, builder, id)
                 })
         });
     }
