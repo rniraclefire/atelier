@@ -1,8 +1,8 @@
 use std::cell::Ref;
 
-use atelier_core::{Document, Place};
+use atelier_core::{Document, Edit, Place};
 use egui::*;
-use egui_ltreeview::{NodeBuilder, TreeView, TreeViewBuilder};
+use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder};
 use r_engine::{Dom, InstanceId};
 
 #[derive(Default)]
@@ -17,12 +17,15 @@ impl Explorer {
         let name = place.name(id);
         let children = Self::children(place, id);
 
+        let node = NodeBuilder::dir(id).default_open(false).label(name);
+
         if children.is_empty() {
-            builder.node(NodeBuilder::leaf(id).label(name));
+            builder.node(node);
+            builder.close_dir();
             return;
         }
 
-        if builder.node(NodeBuilder::dir(id).label(name)) {
+        if builder.node(node) {
             for child in children {
                 Self::build_node(builder, place, child);
             }
@@ -33,12 +36,20 @@ impl Explorer {
 
     pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
         ScrollArea::vertical().show(ui, |ui| {
-            TreeView::new(ui.make_persistent_id("explorer")).show(ui, |builder| {
-                let place = document.place();
-                for id in place.dom().children_of(place.world().game) {
-                    Self::build_node(builder, place, *id);
+            let (_, actions) =
+                TreeView::new(ui.make_persistent_id("explorer")).show(ui, |builder| {
+                    let place = document.place();
+                    for id in place.dom().children_of(place.world().game) {
+                        Self::build_node(builder, place, *id);
+                    }
+                });
+
+            for action in actions {
+                match action {
+                    Action::SetSelected(ids) => document.push(Edit::Select(ids)),
+                    _ => {}
                 }
-            });
+            }
         });
     }
 }

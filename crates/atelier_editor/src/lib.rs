@@ -4,14 +4,15 @@ use std::path::Path;
 
 use anyhow::Result;
 use atelier_core::{Document, Place};
+use atelier_ui::Theme;
 use egui::*;
 
 use crate::dock::{Layout, Panels};
 
 pub struct Editor {
-    document: Document,
-    panels: Panels,
-    layout: Layout,
+    pub document: Document,
+    pub panels: Panels,
+    pub layout: Layout,
 }
 
 impl Editor {
@@ -24,8 +25,17 @@ impl Editor {
     }
 
     pub fn show(&mut self, ctx: &Context) {
-        CentralPanel::default().show(&ctx, |ui| {
-            self.layout.show(ui, &mut self.document, &mut self.panels);
-        });
+        let theme = Theme::of_ctx(ctx);
+        let frame = theme.frame();
+
+        CentralPanel::default()
+            .frame(
+                frame
+                    .inner_margin(Margin::ZERO)
+                    .outer_margin(Margin::symmetric(0, theme.divider_width as i8)),
+            )
+            .show(&ctx, |ui| {
+                self.layout.show(ui, &mut self.document, &mut self.panels);
+            });
     }
 }

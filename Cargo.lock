@@ -249,6 +249,13 @@ version = "0.1.0"
 [[package]]
 name = "atelier_properties"
 version = "0.1.0"
+dependencies = [
+ "atelier_core",
+ "atelier_ui",
+ "egui",
+ "egui_ltreeview",
+ "r-engine",
+]
 
 [[package]]
 name = "atelier_ui"

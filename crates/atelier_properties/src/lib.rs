@@ -1,14 +1,13 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+use atelier_core::Document;
+use egui::*;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[derive(Default)]
+pub struct Properties;
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
+impl Properties {
+    pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
+        for selected in document.selection().ids() {
+            ui.label(document.place().name(*selected));
+        }
     }
 }

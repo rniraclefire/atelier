@@ -1,7 +1,9 @@
 use atelier_core::Document;
 use atelier_explorer::Explorer;
-use egui::{Ui, WidgetText};
-use egui_dock::{DockArea, DockState, NodeIndex, Style};
+use atelier_properties::Properties;
+use atelier_ui::Theme;
+use egui::{Color32, CornerRadius, LayerId, Rect, Stroke, Ui, WidgetText};
+use egui_dock::{DockArea, DockState, NodeIndex, Style, TabInteractionStyle, TabViewer};
 
 pub enum Panel {
     Explorer,
@@ -11,6 +13,7 @@ pub enum Panel {
     Assets,
     Animation,
     Plugin { id: Box<str>, title: Box<str> },
+    Script,
 }
 
 impl Panel {
@@ -23,6 +26,7 @@ impl Panel {
             Self::Assets => "Assets",
             Self::Animation => "Animation",
             Self::Plugin { title, .. } => title,
+            Self::Script => "",
         }
     }
 }
@@ -30,14 +34,21 @@ impl Panel {
 #[derive(Default)]
 pub struct Panels {
     explorer: Explorer,
+    properties: Properties,
+}
+
+struct TabButton {
+    layer: LayerId,
+    rect: Rect,
 }
 
 struct PanelViewer<'a> {
     document: &'a mut Document,
     panels: &'a mut Panels,
+    tabs: Vec<TabButton>,
 }
 
-impl egui_dock::TabViewer for PanelViewer<'_> {
+impl TabViewer for PanelViewer<'_> {
     type Tab = Panel;
 
     fn title(&mut self, panel: &mut Self::Tab) -> WidgetText {
@@ -47,11 +58,18 @@ impl egui_dock::TabViewer for PanelViewer<'_> {
     fn ui(&mut self, ui: &mut Ui, tab: &mut Self::Tab) {
         match *tab {
             Panel::Explorer => self.panels.explorer.show(ui, self.document),
-
+            Panel::Properties => self.panels.properties.show(ui, self.document),
             _ => {
                 ui.label("WIP");
             }
-        };
+        }
+    }
+
+    fn on_tab_button(&mut self, _tab: &mut Self::Tab, response: &egui::Response) {
+        self.tabs.push(TabButton {
+            layer: response.layer_id,
+            rect: response.rect,
+        });
     }
 }
 
@@ -64,15 +82,84 @@ impl Layout {
     const PROPERTIES_SHARE: f32 = 0.5;
     const OUTPUT_SHARE: f32 = 0.25;
 
-    pub fn show<'a>(
-        &mut self,
-        ui: &mut egui::Ui,
-        document: &'a mut Document,
-        panels: &'a mut Panels,
-    ) {
+    pub fn style(theme: &Theme, egui_style: &egui::Style) -> Style {
+        let c = &theme.colors;
+        let mut s = Style::from_egui(egui_style);
+
+        s.dock_area_padding = None;
+        s.main_surface_border_stroke = Stroke::NONE;
+        s.main_surface_border_rounding = CornerRadius::ZERO;
+
+        s.separator.width = theme.divider_width;
+        s.separator.color_idle = c.divider;
+        s.separator.color_hovered = c.accent;
+        s.separator.color_dragged = c.accent;
+
+        s.tab_bar.bg_fill = c.sunken;
+        s.tab_bar.height = theme.row_height;
+        s.tab_bar.corner_radius = CornerRadius::ZERO;
+        s.tab_bar.hline_color = c.divider;
+
+        s.tab.spacing = 0.0;
+        s.tab.tab_body.stroke = Stroke::NONE;
+        s.tab.tab_body.corner_radius = CornerRadius::ZERO;
+        s.tab.tab_body.bg_fill = c.background;
+        s.tab.tab_body.inner_margin = theme.margin();
+        s.tab.hline_below_active_tab_name = false;
+
+        s.buttons.close_tab_color = c.weak_text;
+        s.buttons.close_tab_active_color = c.text;
+        s.buttons.close_tab_bg_fill = c.control;
+
+        let tab = |bg_fill, text_color| TabInteractionStyle {
+            outline_color: Color32::TRANSPARENT,
+            corner_radius: CornerRadius::ZERO,
+            bg_fill,
+            text_color,
+        };
+
+        s.tab.active = tab(c.background, c.text);
+        s.tab.focused = tab(c.background, c.text);
+        s.tab.inactive = tab(c.sunken, c.weak_text);
+        s.tab.hovered = tab(c.hovered(c.sunken), c.text);
+        s.tab.active_with_kb_focus = s.tab.active.clone();
+        s.tab.focused_with_kb_focus = s.tab.focused.clone();
+        s.tab.inactive_with_kb_focus = s.tab.hovered.clone();
+
+        s
+    }
+
+    pub fn show(&mut self, ui: &mut Ui, document: &mut Document, panels: &mut Panels) {
+        let theme = Theme::of(ui);
+        let style = Self::style(&theme, ui.style());
+
+        let mut viewer = PanelViewer {
+            document,
+            panels,
+            tabs: Vec::new(),
+        };
+
         DockArea::new(&mut self.dock)
-            .style(Style::from_egui(ui.style()))
-            .show_inside(ui, &mut PanelViewer { document, panels });
+            .style(style)
+            .show_leaf_collapse_buttons(false)
+            .show_leaf_close_all_buttons(false)
+            .show_add_buttons(false)
+            .show_inside(ui, &mut viewer);
+
+        let ctx = ui.ctx();
+        let c = &theme.colors;
+        let px = ctx.pixels_per_point().recip();
+
+        for button in &viewer.tabs {
+            let painter = ctx.layer_painter(button.layer);
+            let r = button.rect;
+
+            painter.vline(
+                r.right() - px / 2.0,
+                r.top()..=r.bottom() - px,
+                Stroke::new(px, c.divider),
+            );
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use atelier_editor::Editor;
+use atelier_ui::Theme;
 use eframe::{
     App, CreationContext, Frame, NativeOptions,
     egui::Context,
@@ -24,9 +25,10 @@ impl Atelier {
     const TESTBED: &'static str = concat!(env!("CARGO_MANIFEST_DIR"), "/testbed.rbxl");
 
     pub fn new(cc: &CreationContext, _gpu: Gpu) -> Self {
+        Theme::default().install(&cc.egui_ctx);
         let path = PathBuf::from(Atelier::TESTBED);
         Self {
-            screen: Screen::Editor(Box::new(Editor::open(&path).expect("failed to open"))),
+            screen: Screen::Editor(Box::new(Editor::open(&path).expect("ur stupid"))),
         }
     }
 
@@ -50,7 +52,10 @@ impl App for Atelier {
     fn update(&mut self, ctx: &Context, frame: &mut Frame) {
         match &mut self.screen {
             Screen::Home => todo!(),
-            Screen::Editor(editor) => editor.show(ctx),
+            Screen::Editor(editor) => {
+                editor.show(ctx);
+                editor.document.flush();
+            }
         }
     }
 }
