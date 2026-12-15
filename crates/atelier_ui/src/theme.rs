@@ -1,4 +1,4 @@
-use egui::{CornerRadius, Margin, Stroke};
+use egui::*;
 
 use crate::Colors;
 
@@ -32,21 +32,21 @@ impl Default for Theme {
 }
 
 impl Theme {
-    pub fn of_ctx(ctx: &egui::Context) -> Self {
-        ctx.data(|data| data.get_temp::<Self>(egui::Id::NULL))
+    pub fn of_ctx(ctx: &Context) -> Self {
+        ctx.data(|data| data.get_temp::<Self>(Id::NULL))
             .unwrap_or_default()
     }
 
-    pub fn of(ui: &egui::Ui) -> Self {
+    pub fn of(ui: &Ui) -> Self {
         Self::of_ctx(ui.ctx())
     }
 
-    pub fn install(&self, ctx: &egui::Context) {
+    pub fn install(&self, ctx: &Context) {
         ctx.style_mut(|style| self.apply(style));
-        ctx.data_mut(|data| data.insert_temp(egui::Id::NULL, self.clone()));
+        ctx.data_mut(|data| data.insert_temp(Id::NULL, self.clone()));
     }
 
-    fn apply(&self, style: &mut egui::Style) {
+    fn apply(&self, style: &mut Style) {
         let c = &self.colors;
         let radius = self.corner_radius();
         let margin = self.margin();
@@ -56,8 +56,8 @@ impl Theme {
 
         let s = &mut style.spacing;
         s.interact_size.y = self.control_height;
-        s.button_padding = egui::vec2(p, 0.0);
-        s.item_spacing = egui::vec2(p, p);
+        s.button_padding = vec2(p, 0.0);
+        s.item_spacing = vec2(p, p);
         s.icon_spacing = p;
         s.indent = p * 3.0;
         s.menu_spacing = p;
@@ -65,13 +65,13 @@ impl Theme {
         s.window_margin = margin;
         s.icon_width = self.control_height * 0.7;
         s.icon_width_inner = s.icon_width * 0.5;
-        s.combo_height = self.row_height * 10.0;
+        s.combo_height = self.row_height * 20.0;
         s.tooltip_width = self.tooltip_width;
 
         style.visuals = if c.dark {
-            egui::Visuals::dark()
+            Visuals::dark()
         } else {
-            egui::Visuals::light()
+            Visuals::light()
         };
 
         let v = &mut style.visuals;
@@ -85,8 +85,8 @@ impl Theme {
         v.window_corner_radius = radius;
         v.menu_corner_radius = radius;
         v.window_stroke = self.divider_stroke();
-        v.window_shadow = egui::Shadow::NONE;
-        v.popup_shadow = egui::Shadow::NONE;
+        v.window_shadow = Shadow::NONE;
+        v.popup_shadow = Shadow::NONE;
 
         v.weak_text_color = Some(c.weak_text);
         v.hyperlink_color = c.accent;
@@ -131,8 +131,8 @@ impl Theme {
         Margin::symmetric(Self::to_margin(self.spacing), 0)
     }
 
-    pub fn frame(&self) -> egui::Frame {
-        egui::Frame::new()
+    pub fn frame(&self) -> Frame {
+        Frame::new()
             .fill(self.colors.background)
             .inner_margin(self.spacing)
     }

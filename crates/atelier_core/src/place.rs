@@ -109,4 +109,27 @@ impl Place {
 
         Ok(())
     }
+
+    pub fn attributes(&self, id: InstanceId) -> Vec<(Str, Value)> {
+        self.dom()
+            .get(id)
+            .map(|instance| instance.cold().attributes.as_slice().to_vec())
+            .unwrap_or_default()
+    }
+
+    pub fn set_attribute(&self, id: InstanceId, name: Str, value: Value) -> Result<()> {
+        if let Some(message) = lua::instance::attribute_name_error(name.as_bytes()) {
+            return Err(anyhow!("{}", String::from_utf8_lossy(&message)));
+        }
+
+        lua::instance::set_attribute(self.engine(), id, name, value);
+        Ok(())
+    }
+
+    pub fn tags(&self, id: InstanceId) -> Vec<Str> {
+        self.dom()
+            .get(id)
+            .map(|instance| instance.cold().tags.to_vec())
+            .unwrap_or_default()
+    }
 }

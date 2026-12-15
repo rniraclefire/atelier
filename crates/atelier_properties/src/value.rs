@@ -1,110 +1,180 @@
+use atelier_ui::Theme;
 use egui::{emath::Numeric, *};
 use r_engine::{
-    Str, Value,
-    reflection::{Limits, PropertyInfo},
+    Reflection, Str, Value,
+    reflection::{EnumItemInfo, Limits},
 };
 use rbx_dom_weak::types::UDim;
 
 pub struct ValueEditor<'a> {
-    value: &'a mut Value,
-    property: &'a PropertyInfo,
-}
-
-impl<'a> ValueEditor<'a> {
-    const FLOAT_DECIMALS: usize = 2;
-    const FULL_RANGE_DRAG_PX: f64 = 300.0;
-
-    pub fn new(value: &'a mut Value, property: &'a PropertyInfo) -> Self {
-        Self { value, property }
-    }
-
-    fn drag<'v, Num: Numeric>(property: &PropertyInfo, v: &'v mut Num) -> DragValue<'v> {
-        let drag = DragValue::new(v);
-        match property.limits {
-            Limits::None => drag,
-            Limits::Range(min, max) => drag
-                .range(min..=max)
-                .speed((max - min) / Self::FULL_RANGE_DRAG_PX),
-            Limits::Positive => drag.range(0.0..=f64::INFINITY),
-        }
-    }
-
-    fn udim<'v>(property: &PropertyInfo, ui: &mut Ui, v: &'v mut UDim) -> Response {
-        ui.add(
-            Self::drag(property, &mut v.scale)
-                .speed(0.005)
-                .fixed_decimals(Self::FLOAT_DECIMALS),
-        ) | ui.add(
-            Self::drag(property, &mut v.offset)
-                .speed(1.0)
-                .fixed_decimals(0)
-                .suffix("px"),
-        )
-    }
-
-    fn num<'v, Num: Numeric>(property: &PropertyInfo, ui: &mut Ui, v: &'v mut Num) -> Response {
-        ui.add(Self::drag(property, v).min_decimals(Self::FLOAT_DECIMALS))
-    }
+    pub id: Id,
+    pub value: &'a mut Value,
+    pub limits: &'a Limits,
+    pub reflection: &'a Reflection,
 }
 
 impl Widget for ValueEditor<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        match self.value {
-            Value::Bool(v) => ui.checkbox(v, ()),
+        let Self {
+            id,
+            value,
+            limits,
+            reflection,
+        } = self;
 
-            Value::Number(v) => Self::num(self.property, ui, v),
+        match value {
+            Value::Bool(checked) => ui.add(Checkbox::without_text(checked)),
 
-            Value::Vector2(v) => {
-                ui.horizontal(|ui| {
-                    ui.weak("XY: ")
-                        | Self::num(self.property, ui, &mut v.x)
-                        | Self::num(self.property, ui, &mut v.y)
+            Value::Number(number) => Self::number_field(ui, limits, number),
+
+            Value::Vector2(vector) => Self::labeled_row(ui, "XY:", |ui| {
+                Self::number_field(ui, limits, &mut vector.x)
+                    | Self::number_field(ui, limits, &mut vector.y)
+            }),
+
+            Value::Vector3(vector) => Self::labeled_row(ui, "XYZ:", |ui| {
+                Self::number_field(ui, limits, &mut vector.x)
+                    | Self::number_field(ui, limits, &mut vector.y)
+                    | Self::number_field(ui, limits, &mut vector.z)
+            }),
+
+            Value::UDim(udim) => Self::udim_fields(ui, limits, udim),
+
+            Value::UDim2(udim2) => Self::labeled_grid(ui, id, |ui| {
+                Self::grid_row(ui, "X:", |ui| Self::udim_fields(ui, limits, &mut udim2.x))
+                    | Self::grid_row(ui, "Y:", |ui| Self::udim_fields(ui, limits, &mut udim2.y))
+            }),
+
+            Value::Rect(rect) => Self::labeled_grid(ui, id, |ui| {
+                Self::grid_row(ui, "Min:", |ui| {
+                    ui.add(Self::drag_value(limits, &mut rect.min.x))
+                        | ui.add(Self::drag_value(limits, &mut rect.min.y))
+                }) | Self::grid_row(ui, "Max:", |ui| {
+                    ui.add(Self::drag_value(limits, &mut rect.max.x))
+                        | ui.add(Self::drag_value(limits, &mut rect.max.y))
                 })
-                .inner
-            }
+            }),
 
-            Value::Vector3(v) => {
-                ui.horizontal(|ui| {
-                    ui.weak("XYZ: ")
-                        | Self::num(self.property, ui, &mut v.x)
-                        | Self::num(self.property, ui, &mut v.y)
-                        | Self::num(self.property, ui, &mut v.z)
-                })
-                .inner
-            }
-
-            Value::UDim(v) => ui.horizontal(|ui| Self::udim(self.property, ui, v)).inner,
-            Value::UDim2(v) => {
-                ui.vertical(|ui| {
-                    ui.horizontal(|ui| ui.weak("X: ") | Self::udim(self.property, ui, &mut v.x))
-                        .inner
-                        | ui.horizontal(|ui| {
-                            ui.weak("Y: ") | Self::udim(self.property, ui, &mut v.x)
-                        })
-                        .inner
-                })
-                .inner
-            }
-
-            Value::Color3(v) => {
-                let mut rgb = [v.r, v.g, v.b];
+            Value::Color3(color) => {
+                let mut rgb = [color.r, color.g, color.b];
                 let response = ui.color_edit_button_rgb(&mut rgb);
                 if response.changed() {
-                    [v.r, v.g, v.b] = rgb;
+                    [color.r, color.g, color.b] = rgb;
                 }
                 response
             }
 
-            Value::String(v) => {
-                let mut buffer = v.to_str_lossy();
-                let response = ui.text_edit_singleline(&mut buffer);
+            Value::String(string) => {
+                let mut text = string.to_str_lossy().to_string();
+
+                let response =
+                    ui.add(TextEdit::singleline(&mut text).margin(Theme::of(ui).margin()));
+
                 if response.changed() {
-                    *v = Str::new(buffer.as_bytes())
+                    *string = Str::new(text.as_bytes());
                 }
+
                 response
             }
 
-            unknown => ui.weak(format!("{unknown:?}")),
+            Value::EnumItem(selected) => {
+                let selected_info = &reflection.enum_item_info(*selected);
+                let enum_info = &reflection.enums[selected_info.enum_type as usize];
+
+                let mut combo = ComboBox::new(id, "")
+                    .selected_text(&selected_info.name)
+                    .show_ui(ui, |ui| {
+                        for item in &enum_info.items {
+                            let EnumItemInfo { name, .. } = &reflection.enum_item_info(*item);
+                            if ui.selectable_label(item == selected, name).clicked() {
+                                return Some(item);
+                            }
+                        }
+                        None
+                    });
+
+                if let Some(picked) = combo.inner.flatten() {
+                    *selected = *picked;
+                    combo.response.mark_changed();
+                }
+
+                combo.response
+            }
+
+            Value::NumberRange(range) => Self::labeled_grid(ui, id, |ui| {
+                Self::grid_row(ui, "Min:", |ui| {
+                    ui.add(Self::drag_value(limits, &mut range.min).range(f32::MIN..=range.max))
+                }) | Self::grid_row(ui, "Max:", |ui| {
+                    ui.add(Self::drag_value(limits, &mut range.max).range(range.min..=f32::MAX))
+                })
+            }),
+
+            unsupported => ui.weak(format!("{unsupported:?}")),
         }
+    }
+}
+
+impl<'a> ValueEditor<'a> {
+    const DEFAULT_DRAG_SPEED: f32 = 0.005;
+    const DISPLAY_DECIMALS: usize = 2;
+    const PIXELS_PER_FULL_RANGE: f64 = 300.0;
+
+    fn drag_value<'v, Num: Numeric>(limits: &Limits, number: &'v mut Num) -> DragValue<'v> {
+        let drag = DragValue::new(number);
+        match limits {
+            Limits::None => drag.speed(Self::DEFAULT_DRAG_SPEED),
+            Limits::Positive => drag.range(0.0..=f64::INFINITY),
+            Limits::Range(min, max) => drag
+                .range(*min..=*max)
+                .speed((max - min) / Self::PIXELS_PER_FULL_RANGE),
+        }
+    }
+
+    fn number_field<Num: Numeric>(ui: &mut Ui, limits: &Limits, number: &mut Num) -> Response {
+        ui.add(Self::drag_value(limits, number).min_decimals(Self::DISPLAY_DECIMALS))
+    }
+
+    fn udim_fields(ui: &mut Ui, limits: &Limits, udim: &mut UDim) -> Response {
+        let scale =
+            Self::drag_value(limits, &mut udim.scale).fixed_decimals(Self::DISPLAY_DECIMALS);
+
+        let offset = Self::drag_value(limits, &mut udim.offset)
+            .speed(1.0)
+            .fixed_decimals(0)
+            .suffix("px");
+
+        ui.add(scale) | ui.add(offset)
+    }
+
+    fn labeled_row(
+        ui: &mut Ui,
+        label: &str,
+        add_contents: impl FnOnce(&mut Ui) -> Response,
+    ) -> Response {
+        ui.horizontal(|ui| ui.weak(label) | add_contents(ui)).inner
+    }
+
+    fn labeled_grid(ui: &mut Ui, id: Id, add_rows: impl FnOnce(&mut Ui) -> Response) -> Response {
+        let Theme { spacing, .. } = Theme::of(ui);
+        ui.allocate_ui_with_layout(ui.available_size(), Layout::top_down(Align::Min), |ui| {
+            Grid::new(id.with("labeled_grid"))
+                .num_columns(2)
+                .min_col_width(0.0)
+                .spacing(vec2(spacing, spacing))
+                .show(ui, add_rows)
+                .inner
+        })
+        .inner
+    }
+
+    fn grid_row(
+        ui: &mut Ui,
+        label: &str,
+        add_contents: impl FnOnce(&mut Ui) -> Response,
+    ) -> Response {
+        let label = ui.weak(label);
+        let contents = ui.horizontal(add_contents).inner;
+        ui.end_row();
+        label | contents
     }
 }

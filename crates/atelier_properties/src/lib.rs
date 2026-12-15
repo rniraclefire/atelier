@@ -3,9 +3,10 @@ mod value;
 use std::collections::BTreeMap;
 
 use atelier_core::{Document, Edit};
+use atelier_ui::SplitRow;
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
-use r_engine::{InstanceId, NameId};
+use r_engine::{InstanceId, NameId, Str, Value, reflection::Limits};
 
 use crate::value::ValueEditor;
 
@@ -13,6 +14,8 @@ use crate::value::ValueEditor;
 pub enum Node {
     Category(String),
     Property(NameId),
+    AttributeHeader,
+    Attribute(Str),
 }
 
 #[derive(Default)]
@@ -20,13 +23,21 @@ pub struct Properties {
     tree_state: TreeViewState<Node>,
 }
 
+pub enum Action {
+    Copy,
+    Paste,
+    ResetProperties,
+    OpenDocumentation,
+    RemoveAttributes,
+}
+
 impl Properties {
-    pub fn by_categories(
+    pub fn categorize_properties(
         document: &Document,
         instance_id: InstanceId,
     ) -> BTreeMap<String, Vec<NameId>> {
         let reflection = document.place().reflection();
-        let mut by_category: BTreeMap<String, Vec<NameId>> = BTreeMap::new();
+        let mut categorized: BTreeMap<String, Vec<NameId>> = BTreeMap::new();
 
         for (_, property_id) in document.place().class(instance_id).properties.iter() {
             let property = reflection.property(*property_id);
@@ -34,86 +45,121 @@ impl Properties {
                 && !property.is_deprecated()
                 && property.permits.allows("Read")
             {
-                by_category
+                categorized
                     .entry(category.into())
                     .or_default()
                     .push(*property_id);
             };
         }
 
-        by_category
+        categorized
     }
 
-    pub fn build_property<'a>(
+    pub fn row<'a>(
+        ctx: &Context,
+        node: Node,
+        mut add_contents: impl FnMut(&mut Ui, &mut Ui) + 'a,
+    ) -> NodeBuilder<'a, Node> {
+        let split_row = SplitRow::new(("property_row", &node));
+
+        let mut builder = NodeBuilder::leaf(node);
+        if let Some(height) = split_row.cached_height(ctx) {
+            builder = builder.height(height);
+        }
+
+        builder.label_ui(move |ui| {
+            split_row.show(ui, &mut add_contents);
+        })
+    }
+
+    pub fn property<'a>(
         ctx: &Context,
         document: &'a mut Document,
         instance_id: InstanceId,
         property_id: NameId,
     ) -> NodeBuilder<'a, Node> {
-        let height_id = Id::new(("property_height", property_id));
-        let height = ctx.data(|d| d.get_temp::<f32>(height_id));
+        Self::row(
+            ctx,
+            Node::Property(property_id),
+            move |name_ui, value_ui| {
+                let edited = {
+                    let reflection = document.place().reflection();
+                    let property = reflection.property(property_id);
+                    let name = property.name;
 
-        let mut node = NodeBuilder::leaf(Node::Property(property_id));
-        if let Some(height) = height {
-            node = node.height(height);
-        }
+                    if property.read_only {
+                        name_ui.disable();
+                        value_ui.disable();
+                    }
 
-        node.label_ui(move |ui| {
-            let edited = {
-                let reflection = document.place().reflection();
-                let property = reflection.property(property_id);
-                let name = property.name;
+                    name_ui.add(Label::new(reflection.name(name)).truncate());
 
-                if property.read_only {
-                    ui.disable();
-                }
+                    let Some(mut scratch) = document.place().get(instance_id, name) else {
+                        return;
+                    };
 
-                let max_rect = ui.max_rect();
-                let split = max_rect.left() + max_rect.width() / 2.0;
+                    let response = value_ui.add(ValueEditor {
+                        id: Id::new(("properties", instance_id, property_id)),
+                        value: &mut scratch,
+                        limits: &property.limits,
+                        reflection,
+                    });
 
-                let name_ui = UiBuilder::new().max_rect(Rect::from_min_max(
-                    max_rect.min,
-                    pos2(split, max_rect.bottom()),
-                ));
-                ui.scope_builder(name_ui, |ui| {
-                    ui.add(Label::new(reflection.name(name)).truncate())
-                });
-
-                let mut value_ui = ui.new_child(
-                    UiBuilder::new()
-                        .max_rect(Rect::from_min_max(
-                            pos2(split, max_rect.top()),
-                            max_rect.right_bottom(),
-                        ))
-                        .layout(Layout::left_to_right(Align::Center)),
-                );
-
-                let Some(mut scratch) = document.place().get(instance_id, name) else {
-                    return;
+                    response.changed().then(|| (name, scratch))
                 };
 
-                let response = value_ui.add(ValueEditor::new(&mut scratch, property));
-
-                let measured = value_ui
-                    .min_rect()
-                    .height()
-                    .max(ui.spacing().interact_size.y);
-                if height != Some(measured) {
-                    ui.data_mut(|d| d.insert_temp(height_id, measured));
-                    ui.ctx().request_discard("property row height changed");
+                if let Some((name, value)) = edited {
+                    document.push(Edit::SetProperty {
+                        instance_id,
+                        name_id: name,
+                        value,
+                    });
                 }
+            },
+        )
+    }
 
-                response.changed().then(|| (name, scratch))
-            };
+    pub fn attribute<'a>(
+        ctx: &Context,
+        document: &'a mut Document,
+        instance_id: InstanceId,
+        attribute: &'a Str,
+        value: &'a Value,
+    ) -> NodeBuilder<'a, Node> {
+        Self::row(
+            ctx,
+            Node::Attribute(attribute.clone()),
+            move |name_ui, value_ui| {
+                name_ui
+                    .add(Label::new(attribute.to_string()).truncate())
+                    .context_menu(|ui| {
+                        if ui.button("Remove").clicked() {
+                            // TODO
+                        }
 
-            if let Some((name, value)) = edited {
-                document.push(Edit::SetProperty {
-                    instance_id,
-                    name_id: name,
-                    value,
-                });
-            }
-        })
+                        if ui.button("Reclass").clicked() {
+                            // TODO
+                        }
+                    });
+
+                let mut scratch = value.clone();
+                if value_ui
+                    .add(ValueEditor {
+                        id: Id::new(("attributes", instance_id, attribute.clone())),
+                        value: &mut scratch,
+                        limits: &Limits::None,
+                        reflection: document.place().reflection(),
+                    })
+                    .changed()
+                {
+                    document.push(Edit::SetAttribute {
+                        id: instance_id,
+                        name: attribute.clone(),
+                        value: scratch,
+                    });
+                };
+            },
+        )
     }
 
     pub fn build(
@@ -122,18 +168,55 @@ impl Properties {
         builder: &mut TreeViewBuilder<Node>,
         instance_id: InstanceId,
     ) {
-        for (category, properties) in Self::by_categories(document, instance_id) {
+        for (category, properties) in Self::categorize_properties(document, instance_id) {
             builder.dir(Node::Category(category.to_owned()), category);
             for property_id in properties {
-                builder.node(Self::build_property(
-                    ctx,
-                    document,
-                    instance_id,
-                    property_id,
-                ));
+                builder.node(Self::property(ctx, document, instance_id, property_id));
             }
             builder.close_dir();
         }
+
+        builder.dir(Node::AttributeHeader, "Attributes");
+        for (attribute, value) in document.place().attributes(instance_id) {
+            builder.node(Self::attribute(
+                ctx,
+                document,
+                instance_id,
+                &attribute,
+                &value,
+            ));
+        }
+        builder.close_dir();
+    }
+
+    pub fn context(ui: &mut Ui) -> Option<Action> {
+        let mut action = None;
+
+        if ui.button("Copy").clicked() {
+            action = Some(Action::Copy);
+        }
+
+        if ui.button("Paste").clicked() {
+            action = Some(Action::Paste);
+        }
+
+        ui.separator();
+
+        if ui.button("Open Documentation").clicked() {
+            action = Some(Action::OpenDocumentation);
+        }
+
+        if ui.button("Reset Properties").clicked() {
+            action = Some(Action::ResetProperties);
+        }
+
+        ui.separator();
+
+        if ui.button("Remove Attributes").clicked() {
+            action = Some(Action::RemoveAttributes);
+        }
+
+        action
     }
 
     pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
@@ -151,11 +234,12 @@ impl Properties {
 
         let ctx = ui.ctx().clone();
 
+        let mut action = None;
+
         ScrollArea::vertical().show(ui, |ui| {
-            self.tree_state.set_selected(Vec::new());
             TreeView::new(ui.make_persistent_id("properties"))
                 .allow_drag_and_drop(false)
-                .allow_multi_selection(false)
+                .fallback_context_menu(|ui, _| action = Self::context(ui))
                 .show_state(ui, &mut self.tree_state, |builder| {
                     Self::build(&ctx, document, builder, id)
                 })

@@ -1,3 +1,5 @@
+use r_engine::instance;
+
 use crate::{Edit, Place, Selection};
 
 pub struct Document {
@@ -33,26 +35,58 @@ impl Document {
         }
     }
 
-    fn apply(&mut self, edit: Edit) -> Option<Edit> {
+    fn apply(&mut self, edit: Edit) -> Edit {
         match edit {
-            Edit::Select(ids) => Some(Edit::Select(self.selection.replace(ids))),
+            Edit::Select(ids) => Edit::Select(self.selection.replace(ids)),
 
             Edit::SetProperty {
                 instance_id,
                 name_id: property_id,
                 value,
             } => {
-                let old = self.place().get(instance_id, property_id);
+                let old = self
+                    .place()
+                    .get(instance_id, property_id)
+                    .unwrap_or_default();
 
                 if let Err(error) = self.place().set(instance_id, property_id, value) {
                     log::error!("failed to set property: {error:#}");
                 }
 
-                old.map(|value| Edit::SetProperty {
+                Edit::SetProperty {
                     instance_id,
                     name_id: property_id,
-                    value,
-                })
+                    value: old,
+                }
+            }
+
+            Edit::SetAttribute { id, name, value } => {
+                let old = self
+                    .place()
+                    .dom()
+                    .get(id)
+                    .and_then(|instance| instance.cold().attributes.get(name.as_bytes()).cloned())
+                    .unwrap_or_default();
+
+                if let Err(error) = self.place().set_attribute(id, name.clone(), value) {
+                    log::error!("failed to set attribute: {error:#}");
+                }
+
+                Edit::SetAttribute {
+                    id,
+                    name,
+                    value: old,
+                }
+            }
+
+            Edit::AddTag { id, tag } => {
+                instance::add_tag(&mut self.place().state_mut(), id, tag.clone());
+                Edit::RemoveTag { id, tag }
+            }
+
+            Edit::RemoveTag { id, tag } => {
+                instance::remove_tag(&mut self.place().state_mut(), id, &tag);
+                Edit::AddTag { id, tag }
             }
         }
     }
