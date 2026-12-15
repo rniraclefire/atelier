@@ -24,4 +24,6 @@ pub enum Edit {
         id: InstanceId,
         tag: Str,
     },
+
+    Batch(Vec<Edit>),
 }

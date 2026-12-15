@@ -88,6 +88,13 @@ impl Document {
                 instance::remove_tag(&mut self.place().state_mut(), id, &tag);
                 Edit::AddTag { id, tag }
             }
+
+            Edit::Batch(mut edits) => {
+                for edit in std::mem::take(&mut edits) {
+                    edits.push(self.apply(edit));
+                }
+                Edit::Batch(edits)
+            }
         }
     }
 }

@@ -1,3 +1,4 @@
+mod context_menu;
 mod value;
 
 use std::collections::BTreeMap;
@@ -8,7 +9,7 @@ use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
 use r_engine::{InstanceId, NameId, Str, Value, reflection::Limits};
 
-use crate::value::ValueEditor;
+use crate::{context_menu::ContextMenu, value::ValueEditor};
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub enum Node {
@@ -21,14 +22,6 @@ pub enum Node {
 #[derive(Default)]
 pub struct Properties {
     tree_state: TreeViewState<Node>,
-}
-
-pub enum Action {
-    Copy,
-    Paste,
-    ResetProperties,
-    OpenDocumentation,
-    RemoveAttributes,
 }
 
 impl Properties {
@@ -130,17 +123,7 @@ impl Properties {
             ctx,
             Node::Attribute(attribute.clone()),
             move |name_ui, value_ui| {
-                name_ui
-                    .add(Label::new(attribute.to_string()).truncate())
-                    .context_menu(|ui| {
-                        if ui.button("Remove").clicked() {
-                            // TODO
-                        }
-
-                        if ui.button("Reclass").clicked() {
-                            // TODO
-                        }
-                    });
+                name_ui.add(Label::new(attribute.to_string()).truncate());
 
                 let mut scratch = value.clone();
                 if value_ui
@@ -189,36 +172,6 @@ impl Properties {
         builder.close_dir();
     }
 
-    pub fn context(ui: &mut Ui) -> Option<Action> {
-        let mut action = None;
-
-        if ui.button("Copy").clicked() {
-            action = Some(Action::Copy);
-        }
-
-        if ui.button("Paste").clicked() {
-            action = Some(Action::Paste);
-        }
-
-        ui.separator();
-
-        if ui.button("Open Documentation").clicked() {
-            action = Some(Action::OpenDocumentation);
-        }
-
-        if ui.button("Reset Properties").clicked() {
-            action = Some(Action::ResetProperties);
-        }
-
-        ui.separator();
-
-        if ui.button("Remove Attributes").clicked() {
-            action = Some(Action::RemoveAttributes);
-        }
-
-        action
-    }
-
     pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
         let &[id] = document.selection().ids().iter().as_slice() else {
             ui.centered_and_justified(|ui| {
@@ -233,16 +186,17 @@ impl Properties {
         };
 
         let ctx = ui.ctx().clone();
-
-        let mut action = None;
+        let mut context_menu = ContextMenu::default();
 
         ScrollArea::vertical().show(ui, |ui| {
             TreeView::new(ui.make_persistent_id("properties"))
                 .allow_drag_and_drop(false)
-                .fallback_context_menu(|ui, _| action = Self::context(ui))
+                .fallback_context_menu(|ui, selected| context_menu.show(ui, selected))
                 .show_state(ui, &mut self.tree_state, |builder| {
                     Self::build(&ctx, document, builder, id)
                 })
         });
+
+        context_menu.apply(ui.ctx(), document, id);
     }
 }

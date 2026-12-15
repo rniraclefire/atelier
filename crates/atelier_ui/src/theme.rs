@@ -42,7 +42,7 @@ impl Theme {
     }
 
     pub fn install(&self, ctx: &Context) {
-        ctx.style_mut(|style| self.apply(style));
+        ctx.all_styles_mut(|style| self.apply(style));
         ctx.data_mut(|data| data.insert_temp(Id::NULL, self.clone()));
     }
 
@@ -135,6 +135,11 @@ impl Theme {
         Frame::new()
             .fill(self.colors.background)
             .inner_margin(self.spacing)
+    }
+
+    pub fn style_menu(ui: &mut Ui) {
+        let p = Self::of(ui).spacing;
+        ui.spacing_mut().button_padding = vec2(p, 0.0);
     }
 
     #[expect(
