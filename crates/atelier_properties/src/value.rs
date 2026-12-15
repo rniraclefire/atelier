@@ -1,6 +1,6 @@
 use egui::{emath::Numeric, *};
 use r_engine::{
-    Value,
+    Str, Value,
     reflection::{Limits, PropertyInfo},
 };
 use rbx_dom_weak::types::UDim;
@@ -12,6 +12,7 @@ pub struct ValueEditor<'a> {
 
 impl<'a> ValueEditor<'a> {
     const FLOAT_DECIMALS: usize = 2;
+    const FULL_RANGE_DRAG_PX: f64 = 300.0;
 
     pub fn new(value: &'a mut Value, property: &'a PropertyInfo) -> Self {
         Self { value, property }
@@ -21,7 +22,9 @@ impl<'a> ValueEditor<'a> {
         let drag = DragValue::new(v);
         match property.limits {
             Limits::None => drag,
-            Limits::Range(min, max) => drag.range(min..=max),
+            Limits::Range(min, max) => drag
+                .range(min..=max)
+                .speed((max - min) / Self::FULL_RANGE_DRAG_PX),
             Limits::Positive => drag.range(0.0..=f64::INFINITY),
         }
     }
@@ -88,6 +91,15 @@ impl Widget for ValueEditor<'_> {
                 let response = ui.color_edit_button_rgb(&mut rgb);
                 if response.changed() {
                     [v.r, v.g, v.b] = rgb;
+                }
+                response
+            }
+
+            Value::String(v) => {
+                let mut buffer = v.to_str_lossy();
+                let response = ui.text_edit_singleline(&mut buffer);
+                if response.changed() {
+                    *v = Str::new(buffer.as_bytes())
                 }
                 response
             }
