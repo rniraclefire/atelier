@@ -1,4 +1,6 @@
-use r_engine::instance;
+use std::cell::Ref;
+
+use r_engine::{Dom, Reflection, instance, record::Recorder};
 
 use crate::{Edit, Place, Selection};
 
@@ -19,6 +21,18 @@ impl Document {
 
     pub fn place(&self) -> &Place {
         &self.place
+    }
+
+    pub fn dom(&self) -> Ref<'_, Dom> {
+        self.place.dom()
+    }
+
+    pub fn reflection(&self) -> &Reflection {
+        &self.place.reflection()
+    }
+
+    pub fn recorder(&self) -> &Recorder {
+        &self.place.recorder
     }
 
     pub fn selection(&self) -> &Selection {

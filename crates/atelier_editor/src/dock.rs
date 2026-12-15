@@ -2,6 +2,7 @@ use atelier_core::Document;
 use atelier_explorer::Explorer;
 use atelier_properties::Properties;
 use atelier_ui::Theme;
+use atelier_viewport::{Graphics, Viewport};
 use egui::{Color32, CornerRadius, LayerId, Margin, Rect, Stroke, Ui, WidgetText};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabInteractionStyle, TabViewer};
 
@@ -35,6 +36,7 @@ impl Panel {
 pub struct Panels {
     explorer: Explorer,
     properties: Properties,
+    viewport: Viewport,
 }
 
 struct TabButton {
@@ -46,6 +48,7 @@ struct PanelViewer<'a> {
     document: &'a mut Document,
     panels: &'a mut Panels,
     tabs: Vec<TabButton>,
+    graphics: &'a Graphics,
 }
 
 impl TabViewer for PanelViewer<'_> {
@@ -59,6 +62,7 @@ impl TabViewer for PanelViewer<'_> {
         match *tab {
             Panel::Explorer => self.panels.explorer.show(ui, self.document),
             Panel::Properties => self.panels.properties.show(ui, self.document),
+            Panel::Viewport => self.panels.viewport.show(ui, self.document, self.graphics),
             _ => {
                 ui.label("WIP");
             }
@@ -129,7 +133,13 @@ impl Layout {
         s
     }
 
-    pub fn show(&mut self, ui: &mut Ui, document: &mut Document, panels: &mut Panels) {
+    pub fn show(
+        &mut self,
+        ui: &mut Ui,
+        document: &mut Document,
+        panels: &mut Panels,
+        graphics: &Graphics,
+    ) {
         let theme = Theme::of(ui);
         let style = Self::style(&theme, ui.style());
 
@@ -137,6 +147,7 @@ impl Layout {
             document,
             panels,
             tabs: Vec::new(),
+            graphics,
         };
 
         DockArea::new(&mut self.dock)

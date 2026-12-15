@@ -10,9 +10,11 @@ anyhow.workspace = true
 atelier_editor.workspace = true
 atelier_home.workspace = true
 atelier_ui.workspace = true
+atelier_viewport.workspace = true
 eframe.workspace = true
 env_logger.workspace = true
 r-object.workspace = true
+r-object-assets.workspace = true
 
 [lints]
 workspace = true

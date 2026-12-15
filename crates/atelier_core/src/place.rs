@@ -1,13 +1,15 @@
 use std::{
     cell::{Ref, RefMut},
     path::Path,
+    rc::Rc,
 };
 
 use anyhow::{Error, Result, anyhow};
-use r_engine::{project::load_snapshot, reflection::ClassInfo, *};
+use r_engine::{project::load_snapshot, record::Recorder, reflection::ClassInfo, *};
 
 pub struct Place {
     emulator: Emulator,
+    pub recorder: Recorder,
 }
 
 impl Place {
@@ -15,11 +17,19 @@ impl Place {
         let engine = Engine::new(Default::default()).map_err(Error::msg)?;
         let emulator = Emulator::start(engine, &Default::default()).map_err(Error::msg)?;
         load_snapshot(&emulator.engine, path, emulator.engine.world().game).map_err(Error::msg)?;
-        Ok(Self { emulator })
+
+        let recorder = Recorder::install(&emulator.engine, 120.0);
+        recorder.stream_with(Default::default());
+
+        Ok(Self { emulator, recorder })
     }
 
     pub(crate) fn engine(&self) -> &Engine {
         &self.emulator.engine
+    }
+
+    pub fn engine_rc(&self) -> Rc<Engine> {
+        self.emulator.engine.clone()
     }
 
     pub fn reflection(&self) -> &Reflection {

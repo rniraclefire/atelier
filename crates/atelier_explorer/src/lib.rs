@@ -1,5 +1,3 @@
-use std::cell::Ref;
-
 use atelier_core::{Document, Edit, Place};
 use atelier_ui::Theme;
 use egui::*;

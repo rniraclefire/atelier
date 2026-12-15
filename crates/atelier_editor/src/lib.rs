@@ -5,6 +5,7 @@ use std::path::Path;
 use anyhow::Result;
 use atelier_core::{Document, Place};
 use atelier_ui::Theme;
+use atelier_viewport::Graphics;
 use egui::*;
 
 use crate::dock::{Layout, Panels};
@@ -24,7 +25,7 @@ impl Editor {
         })
     }
 
-    pub fn show(&mut self, ctx: &Context) {
+    pub fn show(&mut self, ctx: &Context, graphics: &Graphics) {
         let theme = Theme::of_ctx(ctx);
         let frame = theme.frame();
 
@@ -35,7 +36,8 @@ impl Editor {
                     .outer_margin(Margin::symmetric(0, theme.divider_width as i8)),
             )
             .show(&ctx, |ui| {
-                self.layout.show(ui, &mut self.document, &mut self.panels);
+                self.layout
+                    .show(ui, &mut self.document, &mut self.panels, graphics);
             });
     }
 }

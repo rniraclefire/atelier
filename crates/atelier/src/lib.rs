@@ -1,7 +1,9 @@
-use std::path::PathBuf;
+use std::{path::PathBuf, sync::Arc};
 
+use anyhow::Result;
 use atelier_editor::Editor;
 use atelier_ui::Theme;
+use atelier_viewport::Graphics;
 use eframe::{
     App, CreationContext, Frame, NativeOptions,
     egui::Context,
@@ -16,6 +18,7 @@ pub enum Screen {
 
 pub struct Atelier {
     screen: Screen,
+    graphics: Graphics,
 }
 
 impl Atelier {
@@ -24,12 +27,19 @@ impl Atelier {
 
     const TESTBED: &'static str = concat!(env!("CARGO_MANIFEST_DIR"), "/testbed.rbxl");
 
-    pub fn new(cc: &CreationContext, _gpu: Gpu) -> Self {
+    pub fn new(cc: &CreationContext, gpu: Arc<Gpu>) -> Result<Self> {
         Theme::default().install(&cc.egui_ctx);
-        let path = PathBuf::from(Atelier::TESTBED);
-        Self {
-            screen: Screen::Editor(Box::new(Editor::open(&path).expect("ur stupid"))),
-        }
+
+        let state_dir = eframe::storage_dir(Self::ID).unwrap_or_else(|| ".atelier".into());
+        let assets = r_object_assets::AssetConfig::new(state_dir.join("ror"));
+        let graphics = Graphics::new(gpu, cc, assets)?;
+
+        Ok(Self {
+            screen: Screen::Editor(Box::new(
+                Editor::open(&PathBuf::from(Atelier::TESTBED)).expect("ur stupid"),
+            )),
+            graphics,
+        })
     }
 
     pub fn native_options(gpu: &Gpu) -> NativeOptions {
@@ -53,7 +63,7 @@ impl App for Atelier {
         match &mut self.screen {
             Screen::Home => todo!(),
             Screen::Editor(editor) => {
-                editor.show(ctx);
+                editor.show(ctx, &self.graphics);
                 editor.document.flush();
             }
         }
