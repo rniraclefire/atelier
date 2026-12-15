@@ -1,5 +1,4 @@
 use atelier_core::{Document, Edit};
-use atelier_ui::Theme;
 use egui::*;
 use r_engine::{InstanceId, Value};
 
