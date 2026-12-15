@@ -44,9 +44,10 @@ wgpu = { version = "27.0.1", default-features = false, features = ["dx12", "meta
 rbx_binary = "=2.0.1"
 rbx_dom_weak = "=4.2.0"
 
-r-engine = { git = "https://github.com/Anime-Vanguards/r-engine", tag = "v0.27.0" }
-r-object = { git = "https://github.com/Anime-Vanguards/r-object", tag = "v0.25.0" }
-r-object-assets = { git = "https://github.com/Anime-Vanguards/r-object", tag = "v0.25.0" }
+r-engine = { git = "https://github.com/Anime-Vanguards/r-engine", rev = "28969ac2bd51dfd3c76dee261728e010d58d8dcb" }
+r-interface = { git = "https://github.com/Anime-Vanguards/r-interface", rev = "780cece1e07cfc9d2c5bf54abe6ff9b66420caf7", default-features = false, features = ["desktop"] }
+r-object = { git = "https://github.com/Anime-Vanguards/r-object", rev = "cb6421a9f5dbbe698776b4f9c3d549b96599e1f7", default-features = false }
+r-object-assets = { git = "https://github.com/Anime-Vanguards/r-object", rev = "cb6421a9f5dbbe698776b4f9c3d549b96599e1f7" }
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
@@ -183,5 +184,5 @@ opt-level = 2
 opt-level = 2
 
 [patch.crates-io]
-luau0-src = { git = "https://github.com/Anime-Vanguards/r-engine", tag = "v0.27.0" }
-mlua-sys = { git = "https://github.com/Anime-Vanguards/r-engine", tag = "v0.27.0" }
+luau0-src = { git = "https://github.com/Anime-Vanguards/r-engine", rev = "28969ac2bd51dfd3c76dee261728e010d58d8dcb" }
+mlua-sys = { git = "https://github.com/Anime-Vanguards/r-engine", rev = "28969ac2bd51dfd3c76dee261728e010d58d8dcb" }
