@@ -1,3 +1,4 @@
+mod actions;
 mod context_menu;
 mod value;
 
