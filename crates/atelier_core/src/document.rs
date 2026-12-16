@@ -1,6 +1,6 @@
 use std::cell::Ref;
 
-use anyhow::{Result, bail};
+use anyhow::Result;
 use r_engine::{Dom, InstanceId, Reflection, instance, record::Recorder};
 
 use crate::{Edit, Place, Selection};

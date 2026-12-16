@@ -4,7 +4,7 @@ mod insert;
 mod tree;
 
 use atelier_core::Document;
-use atelier_ui::{TextField, Theme, Toolbar};
+use atelier_ui::{TextField, Toolbar};
 use egui::*;
 use egui_ltreeview::TreeViewState;
 use r_engine::InstanceId;

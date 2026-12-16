@@ -23,7 +23,7 @@ pub struct Atelier {
 
 impl Atelier {
     pub const NAME: &'static str = "Atelier";
-    pub const ID: &'static str = "org.teamfireworks.Atelier";
+    pub const ID: &'static str = "io.github.rniraclefire.Atelier";
 
     const TESTBED: &'static str = concat!(env!("CARGO_MANIFEST_DIR"), "/testbed.rbxl");
 
