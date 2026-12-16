@@ -87,7 +87,7 @@ impl Layout {
     const OUTPUT_SHARE: f32 = 0.25;
 
     pub fn style(theme: &Theme, egui_style: &egui::Style) -> Style {
-        let c = &theme.colors;
+        let c = &theme.palette;
         let mut s = Style::from_egui(egui_style);
 
         s.dock_area_padding = None;
@@ -158,7 +158,7 @@ impl Layout {
             .show_inside(ui, &mut viewer);
 
         let ctx = ui.ctx();
-        let c = &theme.colors;
+        let c = &theme.palette;
         let px = ctx.pixels_per_point().recip() * theme.divider_width;
 
         for button in &viewer.tabs {

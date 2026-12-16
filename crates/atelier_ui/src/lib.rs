@@ -1,8 +1,9 @@
-mod colors;
-pub use colors::Colors;
-
-mod theme;
-pub use theme::Theme;
-
+mod color;
+mod palette;
 mod split_row;
+mod theme;
+
+pub use color::{ColorButton, ColorPicker};
+pub use palette::Palette;
 pub use split_row::SplitRow;
+pub use theme::Theme;

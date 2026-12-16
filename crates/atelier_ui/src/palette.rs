@@ -1,7 +1,7 @@
 use egui::Color32;
 
 #[derive(Debug, Clone, Copy)]
-pub struct Colors {
+pub struct Palette {
     pub dark: bool,
 
     pub sunken: Color32,
@@ -18,7 +18,7 @@ pub struct Colors {
     pub danger: Color32,
 }
 
-impl Colors {
+impl Palette {
     pub const DARK: Self = Self {
         dark: true,
         sunken: Color32::from_gray(24),

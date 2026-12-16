@@ -1,4 +1,4 @@
-use atelier_ui::Theme;
+use atelier_ui::{ColorButton, Theme};
 use egui::{emath::Numeric, *};
 use r_engine::{
     Reflection, Str, Value,
@@ -57,7 +57,7 @@ impl Widget for ValueEditor<'_> {
 
             Value::Color3(color) => {
                 let mut rgb = [color.r, color.g, color.b];
-                let response = ui.color_edit_button_rgb(&mut rgb);
+                let response = ui.add(ColorButton::new(id, &mut rgb));
                 if response.changed() {
                     [color.r, color.g, color.b] = rgb;
                 }

@@ -1,10 +1,10 @@
 use egui::*;
 
-use crate::Colors;
+use crate::Palette;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Theme {
-    pub colors: Colors,
+    pub palette: Palette,
 
     pub control_height: f32,
     pub row_height: f32,
@@ -14,19 +14,26 @@ pub struct Theme {
 
     pub divider_width: f32,
     pub radius: u8,
+
+    pub popup_width: f32,
+    pub handle_size: f32,
+    pub handle_stroke_width: f32,
 }
 
 impl Default for Theme {
     fn default() -> Self {
         Self {
-            colors: Colors::DARK,
+            palette: Palette::DARK,
             control_height: 24.0,
             row_height: 28.0,
             spacing: 6.0,
             label_fraction: 0.5,
-            tooltip_width: 320.0,
+            tooltip_width: 240.0,
             divider_width: 1.0,
             radius: 4,
+            popup_width: 280.0,
+            handle_size: 12.0,
+            handle_stroke_width: 2.0,
         }
     }
 }
@@ -47,7 +54,7 @@ impl Theme {
     }
 
     fn apply(&self, style: &mut Style) {
-        let c = &self.colors;
+        let c = &self.palette;
         let radius = self.corner_radius();
         let margin = self.margin();
         let p = self.spacing;
@@ -120,7 +127,7 @@ impl Theme {
     }
 
     pub fn divider_stroke(&self) -> Stroke {
-        Stroke::new(self.divider_width, self.colors.divider)
+        Stroke::new(self.divider_width, self.palette.divider)
     }
 
     pub fn margin(&self) -> Margin {
@@ -133,7 +140,7 @@ impl Theme {
 
     pub fn frame(&self) -> Frame {
         Frame::new()
-            .fill(self.colors.background)
+            .fill(self.palette.background)
             .inner_margin(self.spacing)
     }
 
