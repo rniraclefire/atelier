@@ -18,13 +18,13 @@ impl Place {
         let emulator = Emulator::start(engine, &Default::default()).map_err(Error::msg)?;
         load_snapshot(&emulator.engine, path, emulator.engine.world().game).map_err(Error::msg)?;
 
-        let recorder = Recorder::install(&emulator.engine, 120.0);
+        let recorder = Recorder::install(&emulator.engine, 60.0);
         recorder.stream_with(Default::default());
 
         Ok(Self { emulator, recorder })
     }
 
-    pub(crate) fn engine(&self) -> &Engine {
+    pub fn engine(&self) -> &Engine {
         &self.emulator.engine
     }
 
@@ -40,7 +40,7 @@ impl Place {
         self.engine().state.borrow()
     }
 
-    pub(crate) fn state_mut(&self) -> RefMut<'_, State> {
+    pub fn state_mut(&self) -> RefMut<'_, State> {
         self.engine().state.borrow_mut()
     }
 
@@ -63,12 +63,12 @@ impl Place {
             .unwrap_or_default()
     }
 
-    pub fn class_of(&self, id: InstanceId) -> ClassId {
+    pub fn class_id(&self, id: InstanceId) -> ClassId {
         self.dom().class_of(id)
     }
 
     pub fn class(&self, id: InstanceId) -> &ClassInfo {
-        &self.reflection().class(self.class_of(id))
+        &self.reflection().class(self.class_id(id))
     }
 
     pub fn get(&self, id: InstanceId, name: NameId) -> Option<Value> {
@@ -77,7 +77,7 @@ impl Place {
         let getter = engine
             .behaviors
             .borrow()
-            .find_getter(&engine.reflection, self.class_of(id), name)
+            .find_getter(&engine.reflection, self.class_id(id), name)
             .cloned();
 
         match getter {
@@ -94,7 +94,7 @@ impl Place {
         let setter = engine
             .behaviors
             .borrow()
-            .find_setter(&engine.reflection, self.class_of(id), name)
+            .find_setter(&engine.reflection, self.class_id(id), name)
             .cloned();
 
         match setter {

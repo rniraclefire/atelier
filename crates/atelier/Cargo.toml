@@ -13,6 +13,7 @@ atelier_ui.workspace = true
 atelier_viewport.workspace = true
 eframe.workspace = true
 env_logger.workspace = true
+log.workspace = true
 r-object.workspace = true
 r-object-assets.workspace = true
 

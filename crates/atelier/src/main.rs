@@ -8,6 +8,9 @@ fn main() -> anyhow::Result<()> {
     env_logger::init();
 
     let gpu = Arc::new(Gpu::new().map_err(Error::msg)?);
+    gpu.device.set_device_lost_callback(|reason, message| {
+        log::error!("lost gpu device: {reason:?}: {message}");
+    });
 
     eframe::run_native(
         Atelier::NAME,

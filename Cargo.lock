@@ -250,6 +250,7 @@ dependencies = [
  "atelier_viewport",
  "eframe",
  "env_logger",
+ "log",
  "r-object",
  "r-object-assets",
 ]
@@ -341,6 +342,7 @@ dependencies = [
  "eframe",
  "egui",
  "glam",
+ "log",
  "r-engine",
  "r-interface",
  "r-object",

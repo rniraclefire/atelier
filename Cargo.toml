@@ -179,6 +179,8 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 2
+debug-assertions = false
+overflow-checks = false
 
 [profile.release]
 opt-level = 2

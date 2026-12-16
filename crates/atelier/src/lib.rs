@@ -59,7 +59,7 @@ impl Atelier {
 }
 
 impl App for Atelier {
-    fn update(&mut self, ctx: &Context, frame: &mut Frame) {
+    fn update(&mut self, ctx: &Context, _: &mut Frame) {
         match &mut self.screen {
             Screen::Home => todo!(),
             Screen::Editor(editor) => {

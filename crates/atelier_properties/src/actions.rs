@@ -38,7 +38,7 @@ impl Action {
             Action::ResetProperties => {
                 let place = document.place();
                 let reflection = place.reflection();
-                let class = place.class_of(instance_id);
+                let class = place.class_id(instance_id);
 
                 selected
                     .iter()
