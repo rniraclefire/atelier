@@ -1,133 +1,74 @@
-mod actions;
+use std::{path::PathBuf, sync::Arc};
 
-#[cfg(target_os = "macos")]
-use atelier_actions::native::NativeMenu;
-use atelier_actions::{action::Registry, keymap::Keymap};
-use atelier_browser::{Browser, recents::Recents};
+use anyhow::Result;
 use atelier_editor::Editor;
-use atelier_place::{Place, session::Session};
-use atelier_ui::theme::Theme;
-use atelier_viewport::graphics::Graphics;
-use std::{path::Path, rc::Rc, sync::Arc};
+use atelier_ui::{ClassIcons, Theme};
+use atelier_viewport::Graphics;
+use eframe::{
+    App, CreationContext, Frame, NativeOptions,
+    egui::Context,
+    egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupExisting},
+};
+use r_object::render::gpu::Gpu;
 
 pub enum Screen {
-    Browser(Browser),
+    Home,
     Editor(Box<Editor>),
 }
 
-impl Default for Screen {
-    fn default() -> Self {
-        Self::Browser(Browser::default())
-    }
-}
-
-pub struct App {
+pub struct Atelier {
     screen: Screen,
     graphics: Graphics,
-    recents: Recents,
-
-    actions: Rc<Registry<App>>,
-    keymap: Keymap,
-    #[cfg(target_os = "macos")]
-    native_menu: Option<NativeMenu>,
 }
 
-impl App {
+impl Atelier {
     pub const NAME: &'static str = "Atelier";
     pub const ID: &'static str = "org.teamfireworks.Atelier";
 
-    pub fn new(
-        cc: &eframe::CreationContext,
-        gpu: Arc<r_object::render::gpu::Gpu>,
-    ) -> anyhow::Result<Self> {
-        egui_extras::install_image_loaders(&cc.egui_ctx);
-        Theme::default().install(&cc.egui_ctx);
+    const TESTBED: &'static str = concat!(env!("CARGO_MANIFEST_DIR"), "/testbed.rbxl");
 
-        let mut recents = Recents::load(cc.storage);
-        recents.prune_missing();
+    pub fn new(cc: &CreationContext, gpu: Arc<Gpu>) -> Result<Self> {
+        Theme::default().install(&cc.egui_ctx);
 
         let state_dir = eframe::storage_dir(Self::ID).unwrap_or_else(|| ".atelier".into());
         let assets = r_object_assets::AssetConfig::new(state_dir.join("ror"));
         let graphics = Graphics::new(gpu, cc, assets)?;
 
-        let mut keymap =
-            Keymap::parse(include_str!("../assets/keymap.json")).expect("default keymap");
-        if let Some(text) = eframe::storage_dir(Self::ID)
-            .and_then(|dir| std::fs::read_to_string(dir.join("keymap.json")).ok())
-        {
-            match Keymap::parse(&text) {
-                Ok(user) => keymap.extend(user),
-                Err(error) => log::warn!("keymap.json: {error:#}"),
-            }
-        }
+        egui_extras::install_image_loaders(&cc.egui_ctx);
+        ClassIcons::new(None).install(&cc.egui_ctx);
 
         Ok(Self {
-            screen: Screen::Browser(Browser::default()),
+            screen: Screen::Editor(Box::new(
+                Editor::open(&PathBuf::from(Atelier::TESTBED)).expect("ur stupid"),
+            )),
             graphics,
-            recents,
-
-            actions: Rc::new(Self::actions()),
-            keymap,
-            native_menu: Some(NativeMenu::new(&cc.egui_ctx)),
         })
     }
 
-    fn open(&mut self, path: &Path) {
-        let place = match Place::open(path, Default::default()) {
-            Ok(place) => place,
-            Err(error) => {
-                log::error!("failed to open {}: {error:#}", path.display());
-                return;
-            }
-        };
-
-        self.screen = Screen::Editor(Box::new(Editor::new(
-            Session::new(place),
-            self.graphics.clone(),
-        )));
-        self.recents.opened(path);
+    pub fn native_options(gpu: &Gpu) -> NativeOptions {
+        NativeOptions {
+            wgpu_options: WgpuConfiguration {
+                wgpu_setup: WgpuSetup::Existing(WgpuSetupExisting {
+                    instance: gpu.instance.clone(),
+                    adapter: gpu.adapter.clone(),
+                    device: gpu.device.clone(),
+                    queue: gpu.queue.clone(),
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        }
     }
 }
 
-impl eframe::App for App {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        let bar = self.menu();
-        let mut pending = Vec::new();
-
-        #[cfg(target_os = "macos")]
-        if let Some(mut native) = self.native_menu.take() {
-            native.sync(&bar, self);
-            pending.extend(native.poll());
-            self.native_menu = Some(native);
-        }
-
-        #[cfg(not(target_os = "macos"))]
-        egui::TopBottomPanel::top("menu").show(ctx, |ui| {
-            pending.extend(bar.show(ui, self, &self.keymap));
-        });
-
-        pending.extend(
-            self.keymap
-                .pressed(ctx)
-                .and_then(|name| self.find_action(name)),
-        );
-
-        for id in pending {
-            self.dispatch(id);
-        }
-
+impl App for Atelier {
+    fn update(&mut self, ctx: &Context, _: &mut Frame) {
         match &mut self.screen {
-            Screen::Browser(browser) => {
-                if let Some(path) = browser.show(ctx, &mut self.recents) {
-                    self.open(&path);
-                }
+            Screen::Home => todo!(),
+            Screen::Editor(editor) => {
+                editor.show(ctx, &self.graphics);
+                editor.document.flush();
             }
-
-            Screen::Editor(editor) => editor.show(ctx),
         }
-    }
-
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        self.recents.save(storage);
     }
 }

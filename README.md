@@ -21,25 +21,25 @@ Atelier is a high-fidelity, streamlined, and user-first workbench for Roblox dev
 
 - **Atelier is high-fidelity.**
 
-  Atelier looks and behaves just like Roblox,
-  thanks to Anime Vanguards' [ror](https://github.com/Anime-Vanguards/roblox-object-renderer),
-  [ree](https://github.com/Anime-Vanguards/roblox-engine-emulator) and
-  [rur](https://github.com/Anime-Vanguards/roblox-ui-renderer) runtimes.
-  <br/>
-  Atelier will also run many of the plugins you know and love.
+    Atelier looks and behaves just like Roblox,
+    thanks to Anime Vanguards' [ror](https://github.com/Anime-Vanguards/roblox-object-renderer),
+    [ree](https://github.com/Anime-Vanguards/roblox-engine-emulator) and
+    [rur](https://github.com/Anime-Vanguards/roblox-ui-renderer) runtimes.
+    <br/>
+    Atelier will also run many of the plugins you know and love.
 
 - **Atelier is streamlined.**
 
-  Atelier's user interface is unintrusive while performing better than Roblox Studio.
-  <br/>
-  Atelier will also boast an improved script editor alongside building tools.
+    Atelier's user interface is unintrusive while performing better than Roblox Studio.
+    <br/>
+    Atelier will also boast an improved script editor alongside building tools.
 
 - **Atelier is user-first.**
 
-  Deck out your Atelier with a plethora of theming and
-  customization options.
-  <br/>
-  Atelier is also [free-as-in-freedom](./LICENSE) open source software.
+    Deck out your Atelier with a plethora of theming and
+    customization options.
+    <br/>
+    Atelier is also [free-as-in-freedom](./LICENSE) open source software.
 
 Atelier is a project by and for the collective Roblox community. Atelier is
 currently under development, so any help is appreciated. [We have a contributing guide for those interested!](./CONTRIBUTING.md)
@@ -50,13 +50,13 @@ currently under development, so any help is appreciated. [We have a contributing
 
 ## Progress
 
-- [X] Place Browser
-- [X] Dock Widgets
-- [X] Explorer UI
-- [X] Properties UI
-- [X] Viewport UI
-- [X] Status Bar
-- [X] Picking Instances
+- [x] Place Browser
+- [x] Dock Widgets
+- [x] Explorer UI
+- [x] Properties UI
+- [x] Viewport UI
+- [x] Status Bar
+- [x] Picking Instances
 - [ ] Inserting Instances
 - [ ] Output UI
 - [ ] Menu Bar w/ muda for MacOS
@@ -80,36 +80,78 @@ Post 0.1:
 - [ ] Atelier Multiplayer (maybe like Live Share?)
 - [ ] Multi-client playtesting
 
-## Legal
+## Legal Notice
 
-Roblox and Roblox Studio are trademarks of Roblox Corporation. Luau is a
-trademark of Roblox Corporation. Atelier is an independent project by Brooke
-Nguyen under the Team Fireworks name. Atelier is not affiliated with, sponsored
-by, or endorsed by Roblox Corporation.
+Copyright (C) 2026 Brooke Nguyen and the Atelier contributors
 
-For interoperability, Atelier reads and writes Roblox file formats so it can
-work with existing places. Atelier itself does not include any Roblox Studio
-code or assets.
-
-### License
-
-Atelier is free software: you can redistribute it and/or modify it under the
-terms of the GNU General Public License as published by the Free Software
+Atelier is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version.
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY
+Atelier is distributed in the hope that it will be useful, but WITHOUT ANY
 WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE. See the [GNU General Public License](./LICENSE) for more
-details.
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
-<div align="center">
-	<a href="./LICENSE">
-		<img src="https://www.gnu.org/graphics/gplv3-with-text-136x68.png" alt="GNU General Public License Version 3" />
-	</a>
-</div>
+You should have received a copy of the GNU General Public License along with
+Atelier (see LICENSE). If not, see <https://www.gnu.org/licenses/>.
 
-The Atelier and Team Fireworks names, logo and wordmark are not covered by the
-GPL. While forks are welcome, please give yours a different name and logo so
-people don't confuse it with the official project. Please ask before submitting
-changes to the branding artwork.
+### Regarding Roblox and Other Companies
+
+Atelier is an independent project maintained by Brooke Nguyen. Roblox, Roblox
+Studio and Luau are trademarks of Roblox Corporation. Atelier is not
+developed on behalf of, funded by, sponsored by, endorsed by or otherwise
+affiliated with Roblox Corporation, Vortex Interactive LLC or Luduvo
+Corporation, collectively referred to as "the Companies".
+
+Roblox, Roblox Studio, and Luau are trademark of Roblox Corporation, registered
+in the United States and other countries.
+
+Atelier is intended to complement the development of experiences on the Roblox
+platform. Atelier is not intended as a replacement for Roblox Studio or for any
+product or service of the Companies.
+
+Atelier contains no proprietary code or assets belonging to any of the
+Companies. The only exception is software that Roblox Corporation publishes
+under an open-source license, such as Luau, which Atelier uses under the terms
+of that license.
+
+Atelier reads and writes Roblox file formats solely so that it can work with
+existing places. While running, Atelier may:
+
+1. read built-in textures, meshes and fonts from the user's own installation of
+   Roblox Studio or the Roblox Player;
+
+2. download assets referenced by a place from servers operated by Roblox
+   Corporation, and keep copies of them in a local cache; and
+
+3. if the user has configured Roblox credentials, such as an Open Cloud API
+   key, send those credentials to Roblox Corporation, and to no other party,
+   for the sole purpose of downloading assets that require them.
+
+Atelier does not redistribute any content obtained in these ways. Use of
+Roblox content and services through Atelier remains subject to the Roblox Terms
+of Use: <https://en.help.roblox.com/hc/en-us/articles/115004647846>
+
+### Names and Branding
+
+As permitted by section 7(e) of the GNU General Public License, the name
+"Atelier", together with the associated logos, wordmarks and other branding
+artwork (including the files in .github/assets), are not licensed under the GNU
+General Public License or any other license referred to in this file. All rights
+to them are reserved.
+
+Derivatives of Atelier must be distributed under its own name and logo so
+that it is not mistaken for the official project, but it may state that it is
+based on Atelier. Changes to the official branding artwork require prior
+approval from the maintainer.
+
+### Liability
+
+To the extent permitted by applicable law, the authors and contributors of
+Atelier accept no liability for any claim, damage or loss arising from the use
+of Atelier. This includes any claim that places or assets opened, modified or
+distributed with Atelier infringe the rights of a third party. Users are
+responsible for making sure they have the right to use any content they open,
+modify or distribute with Atelier. See also sections 15 and 16 of the GNU
+General Public License.

@@ -7,15 +7,17 @@ license.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-atelier_place.workspace = true
+atelier_core.workspace = true
 atelier_ui.workspace = true
 eframe.workspace = true
 egui.workspace = true
 glam.workspace = true
 log.workspace = true
-rbx_dom_weak.workspace = true
+r-engine.workspace = true
+r-interface.workspace = true
 r-object.workspace = true
-r-object-assets.workspace = true
+rbx_dom_weak.workspace = true
+wgpu.workspace = true
 
 [lints]
 workspace = true

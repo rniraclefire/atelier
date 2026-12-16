@@ -1,27 +1,25 @@
-use crate::theme::Theme;
+use crate::Theme;
+use egui::*;
 
 pub struct Toolbar;
 
 impl Toolbar {
-    pub fn separator(ui: &mut egui::Ui) {
-        ui.add(egui::Separator::default().vertical().spacing(0.0));
+    pub fn separator(ui: &mut Ui) {
+        ui.add(Separator::default().vertical().spacing(0.0));
     }
 
-    pub fn show<R>(
-        ui: &mut egui::Ui,
-        add_contents: impl FnOnce(&mut egui::Ui) -> R,
-    ) -> egui::InnerResponse<R> {
+    pub fn show<R>(ui: &mut Ui, add_contents: impl FnOnce(&mut Ui) -> R) -> InnerResponse<R> {
         let theme = Theme::of(ui);
 
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
 
-            let inner = egui::Frame::new()
+            let inner = Frame::new()
                 .inner_margin(theme.margin())
                 .show(ui, |ui| ui.horizontal(add_contents).inner)
                 .inner;
 
-            ui.add(egui::Separator::default().spacing(0.0));
+            ui.add(Separator::default().spacing(0.0));
 
             inner
         })

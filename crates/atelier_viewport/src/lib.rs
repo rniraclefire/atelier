@@ -1,111 +1,113 @@
-mod camera;
-pub mod graphics;
-mod render_thread;
-mod scene;
-mod texture;
+mod deltas;
+mod freecam;
+mod graphics;
+mod thread;
+
+use std::time::Instant;
+
+use atelier_core::Document;
+use eframe::egui_wgpu;
+use egui::*;
+
+pub use graphics::Graphics;
+use r_object::scene::typed_delta::TypedDeltaFrame;
 
 use crate::{
-    camera::Freecam, graphics::Graphics, render_thread::RenderThread, scene::SceneCache,
-    texture::Texture,
-};
-use atelier_place::{Place, number::Narrow as _};
-use atelier_ui::theme::Theme;
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
+    deltas::convert_typed_delta_into,
+    freecam::Freecam,
+    thread::{RenderJob, RenderThread},
 };
 
 #[derive(Default)]
 pub struct Viewport {
+    frame: u32,
     camera: Option<Freecam>,
-    scene: SceneCache,
+    last: Option<Instant>,
     thread: Option<RenderThread>,
-    submitted: Option<(Arc<r_object::scene::Scene>, [u32; 2])>,
-    texture: Texture,
-    waiting: Option<Instant>,
+    shown: Option<(wgpu::Texture, egui::TextureId)>,
 }
 
 impl Viewport {
-    const PROGRESS_DELAY: Duration = Duration::from_millis(200);
+    pub fn show(&mut self, ui: &mut Ui, document: &mut Document, graphics: &Graphics) {
+        ui.label(format!(
+            "FPS: {}",
+            (1.0 / ui.input(|i| i.stable_dt)).round()
+        ));
 
-    pub fn show(&mut self, ui: &mut egui::Ui, place: &Place, graphics: &Graphics) {
-        let (rect, response) = egui::Frame::new()
-            .inner_margin(ui.spacing().window_margin)
-            .show(ui, |ui| {
-                ui.allocate_exact_size(ui.available_size(), egui::Sense::click_and_drag())
-            })
-            .inner;
-
+        let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
         if rect.width() < 1.0 || rect.height() < 1.0 {
             return;
         }
 
-        let camera = self.camera.get_or_insert_with(|| Freecam::new(place));
+        let thread = self.thread.get_or_insert_with(|| {
+            RenderThread::spawn(graphics.renderer.clone(), ui.ctx().clone())
+        });
+
+        let now = Instant::now();
+        // (capped: a long pause, like the window in the background, doesn't burst every particle at once)
+        let dt = self
+            .last
+            .map_or(0.0, |last| (now - last).as_secs_f64())
+            .min(0.1);
+        self.last = Some(now);
+
+        document.place().state_mut().sched.now += dt;
+        document
+            .recorder()
+            .sample(&document.place().engine_rc(), self.frame);
+        self.frame += 1;
+        if let Some(delta) = document.recorder().take_typed() {
+            let mut frame = TypedDeltaFrame::default();
+            convert_typed_delta_into(delta, &mut frame);
+            thread.send(RenderJob::Delta(frame));
+        }
+
+        let scale = ui.ctx().pixels_per_point();
+        let size = [
+            Self::px(rect.width() * scale),
+            Self::px(rect.height() * scale),
+        ];
+
+        let camera = self
+            .camera
+            .get_or_insert_with(|| Freecam::from_place(document.place()));
         let moved = camera.update(ui, &response);
-        let view = camera.view().request(ui, rect);
-        let size = [view.width, view.height];
-
-        let cached = self.scene.get(place, ui.ctx());
-        let animated = cached.animated();
-        let scene = cached.at_time(ui.input(|i| i.time).to_f32());
-
-        let thread = self
-            .thread
-            .get_or_insert_with(|| RenderThread::new(graphics.renderer.clone(), ui.ctx().clone()));
-
-        let changed = moved
-            || self
-                .submitted
-                .as_ref()
-                .is_none_or(|(last, last_size)| !Arc::ptr_eq(last, &scene) || *last_size != size);
-
-        if changed {
-            thread.submit(scene.clone(), view);
-            self.submitted = Some((scene, size));
-            self.waiting.get_or_insert_with(Instant::now);
+        if moved {
+            camera.write_to(document.place());
+        }
+        if moved || thread.size != Some(size) {
+            thread.size = Some(size);
+            thread.send(RenderJob::View(camera.view(size)));
         }
 
-        match thread.latest() {
-            Some(Ok(frame)) => {
-                self.texture.present(frame, graphics);
-                self.waiting = None;
+        if let Some(result) = thread.frames.try_iter().last() {
+            match result {
+                Ok(texture) => self.present(texture, &graphics.render_state),
+                Err(error) => log::error!("viewport: {error:#}"),
             }
-            Some(Err(error)) => {
-                log::error!("render failed: {error:#}");
-                self.waiting = None;
-            }
-            None => {}
         }
 
-        self.texture.paint(ui, rect);
-        self.show_progress(ui, rect);
-
-        if animated {
-            ui.ctx().request_repaint();
+        if let Some((_, id)) = &self.shown {
+            let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
+            ui.painter().image(*id, rect, uv, egui::Color32::WHITE);
         }
     }
 
-    fn show_progress(&self, ui: &egui::Ui, rect: egui::Rect) {
-        let Some(since) = self.waiting else {
-            return;
-        };
+    fn present(&mut self, texture: wgpu::Texture, render_state: &egui_wgpu::RenderState) {
+        let mut renderer = render_state.renderer.write();
 
-        let elapsed = since.elapsed();
-        if self.texture.is_available() && elapsed < Self::PROGRESS_DELAY {
-            ui.ctx()
-                .request_repaint_after(Self::PROGRESS_DELAY - elapsed);
-            return;
+        if let Some((_, id)) = self.shown.take() {
+            renderer.free_texture(&id);
         }
 
-        let theme = Theme::of(ui);
-        let size = egui::Vec2::splat(theme.control_height);
-        let align = if self.texture.is_available() {
-            egui::Align2::RIGHT_BOTTOM
-        } else {
-            egui::Align2::CENTER_CENTER
-        };
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let id =
+            renderer.register_native_texture(&render_state.device, &view, wgpu::FilterMode::Linear);
 
-        let spinner = align.align_size_within_rect(size, rect.shrink(theme.spacing));
-        egui::Spinner::new().size(size.y).paint_at(ui, spinner);
+        self.shown = Some((texture, id));
+    }
+
+    fn px(points: f32) -> u32 {
+        points.round().max(1.0) as u32
     }
 }

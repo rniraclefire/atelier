@@ -10,9 +10,12 @@ license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 atelier_actions = { path = "crates/atelier_actions" }
-atelier_browser = { path = "crates/atelier_browser" }
+atelier_core = { path = "crates/atelier_core" }
 atelier_editor = { path = "crates/atelier_editor" }
-atelier_place = { path = "crates/atelier_place" }
+atelier_explorer = { path = "crates/atelier_explorer" }
+atelier_home = { path = "crates/atelier_home" }
+atelier_output = { path = "crates/atelier_output" }
+atelier_properties = { path = "crates/atelier_properties" }
 atelier_ui = { path = "crates/atelier_ui" }
 atelier_viewport = { path = "crates/atelier_viewport" }
 
@@ -24,7 +27,10 @@ image = { version = "0.25", default-features = false, features = ["png"] }
 include_dir = "0.7.4"
 log = "0.4.27"
 muda = "0.22.0"
+nucleo-matcher = "0.3.1"
+palette = "0.7.7"
 rfd = "0.18.0"
+rust-ini = "0.21.3"
 serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "=1.0.145"
 timeago = "=0.6.1"
@@ -32,18 +38,19 @@ walkdir = "2.5.1"
 
 eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "persistence", "wgpu"] }
 egui = "=0.33.3"
+egui_dock = "0.18"
 egui_extras = { version = "=0.33.0", features = ["image"] }
 egui_ltreeview = "0.6.1"
-egui-phosphor = { version = "0.11", features = ["fill"] }
-egui_tiles = "0.14"
+iconflow = { version = "2.1", features = ["pack-phosphor"] }
 wgpu = { version = "27.0.1", default-features = false, features = ["dx12", "metal", "std", "vulkan", "wgsl"] }
 
 rbx_binary = "=2.0.1"
 rbx_dom_weak = "=4.2.0"
 
-r-engine = { git = "https://github.com/Anime-Vanguards/r-engine", tag = "v0.27.0" }
-r-object = { git = "https://github.com/Anime-Vanguards/r-object", tag = "v0.25.0" }
-r-object-assets = { git = "https://github.com/Anime-Vanguards/r-object", tag = "v0.25.0" }
+r-engine = { git = "https://github.com/Anime-Vanguards/r-engine", rev = "28969ac2bd51dfd3c76dee261728e010d58d8dcb" }
+r-interface = { git = "https://github.com/Anime-Vanguards/r-interface", rev = "780cece1e07cfc9d2c5bf54abe6ff9b66420caf7", default-features = false, features = ["desktop"] }
+r-object = { git = "https://github.com/Anime-Vanguards/r-object", rev = "cb6421a9f5dbbe698776b4f9c3d549b96599e1f7", default-features = false }
+r-object-assets = { git = "https://github.com/Anime-Vanguards/r-object", rev = "cb6421a9f5dbbe698776b4f9c3d549b96599e1f7" }
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
@@ -175,10 +182,12 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 2
+debug-assertions = false
+overflow-checks = false
 
 [profile.release]
 opt-level = 2
 
 [patch.crates-io]
-luau0-src = { git = "https://github.com/Anime-Vanguards/r-engine", tag = "v0.27.0" }
-mlua-sys = { git = "https://github.com/Anime-Vanguards/r-engine", tag = "v0.27.0" }
+luau0-src = { git = "https://github.com/Anime-Vanguards/r-engine", rev = "28969ac2bd51dfd3c76dee261728e010d58d8dcb" }
+mlua-sys = { git = "https://github.com/Anime-Vanguards/r-engine", rev = "28969ac2bd51dfd3c76dee261728e010d58d8dcb" }

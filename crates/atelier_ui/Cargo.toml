@@ -7,7 +7,12 @@ license.workspace = true
 
 [dependencies]
 egui.workspace = true
-egui-phosphor.workspace = true
+iconflow.workspace = true
+include_dir.workspace = true
+log.workspace = true
+nucleo-matcher.workspace = true
+palette.workspace = true
+rust-ini.workspace = true
 
 [lints]
 workspace = true

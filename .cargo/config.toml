@@ -1,2 +1,3 @@
 [env]
 ROR_STUDIO_COOKIE = "1"
+R_INTERFACE_FREETYPE_SRC = { value = "vendor/freetype", relative = true }

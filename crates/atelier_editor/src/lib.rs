@@ -1,94 +1,43 @@
-pub mod actions;
-mod class_icons;
-pub mod explorer;
-pub mod inserter;
-pub mod layout;
-pub mod output;
-pub mod picker;
-pub mod properties;
-pub mod status_bar;
+mod dock;
 
-use std::rc::Rc;
+use std::path::Path;
 
-use crate::{
-    inserter::Inserter,
-    layout::{Behavior, Layout, Panels},
-    picker::Picker,
-    status_bar::StatusBar,
-};
-use atelier_actions::action::Registry;
-use atelier_place::session::Session;
-use atelier_ui::theme::Theme;
-use atelier_viewport::graphics::Graphics;
+use anyhow::Result;
+use atelier_core::{Document, Place};
+use atelier_ui::Theme;
+use atelier_viewport::Graphics;
+use egui::*;
+
+use crate::dock::{Layout, Panels};
 
 pub struct Editor {
-    session: Session,
-    graphics: Graphics,
-
-    pub actions: Rc<Registry<Self>>,
-    picker: Picker,
-    inserter: Inserter,
-    panels: Panels,
-    layout: Layout,
+    pub document: Document,
+    pub panels: Panels,
+    pub layout: Layout,
 }
 
 impl Editor {
-    const CANCEL_PICK: egui::KeyboardShortcut =
-        egui::KeyboardShortcut::new(egui::Modifiers::NONE, egui::Key::Escape);
-
-    pub fn new(session: Session, graphics: Graphics) -> Self {
-        Self {
-            session,
-            graphics,
-
-            actions: Rc::new(Self::actions()),
-            picker: Picker::default(),
-            inserter: Inserter::default(),
-            panels: Panels::default(),
-            layout: Layout::default(),
-        }
+    pub fn open(path: &Path) -> Result<Self> {
+        Ok(Self {
+            document: Document::new(Place::open(path)?),
+            panels: Default::default(),
+            layout: Default::default(),
+        })
     }
 
-    pub fn session(&self) -> &Session {
-        &self.session
-    }
-
-    pub fn show(&mut self, ctx: &egui::Context) {
-        StatusBar::show(ctx);
-
-        if self.picker.is_active()
-            && ctx.input_mut(|input| input.consume_shortcut(&Self::CANCEL_PICK))
-        {
-            self.picker.cancel();
-        }
-
-        self.inserter.show(ctx, &mut self.session);
-
+    pub fn show(&mut self, ctx: &Context, graphics: &Graphics) {
         let theme = Theme::of_ctx(ctx);
-        egui::CentralPanel::default()
-            .frame(
-                theme
-                    .frame()
-                    .inner_margin(egui::Margin::ZERO)
-                    .outer_margin(egui::Margin::ZERO),
-            )
-            .show(ctx, |ui| {
-                self.layout.show(
-                    ui,
-                    &mut Behavior {
-                        session: &mut self.session,
-                        picker: &mut self.picker,
-                        inserter: &mut self.inserter,
-                        graphics: &self.graphics,
-                        panels: &mut self.panels,
-                        theme,
-                    },
-                );
-            });
+        let frame = theme.frame();
 
-        if self.session.has_pending() {
-            self.session.flush();
-            ctx.request_repaint();
-        }
+        CentralPanel::default()
+            .frame(
+                frame
+                    .inner_margin(Margin::ZERO)
+                    .outer_margin(Margin::symmetric(0, theme.stroke_width as i8)),
+            )
+            .show(&ctx, |ui| {
+                self.layout
+                    .show(ui, &mut self.document, &mut self.panels, graphics);
+            });
     }
 }

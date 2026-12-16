@@ -8,14 +8,14 @@ license.workspace = true
 [dependencies]
 anyhow.workspace = true
 atelier_actions.workspace = true
-atelier_place.workspace = true
+atelier_core.workspace = true
+atelier_explorer.workspace = true
+atelier_output.workspace = true
+atelier_properties.workspace = true
 atelier_ui.workspace = true
 atelier_viewport.workspace = true
 egui.workspace = true
-egui_ltreeview.workspace = true
-egui_tiles.workspace = true
-include_dir.workspace = true
-r-engine.workspace = true
+egui_dock.workspace = true
 
 [lints]
 workspace = true
