@@ -2,7 +2,7 @@
 
 ## Before You Start
 
-- Small fixes like  typos, obvious bugs, and small UI tweaks can be fast-tracked
+- Small fixes like typos, obvious bugs, and small UI tweaks can be fast-tracked
   as a pull request.
 - Bigger changes, ie. new panels, new features, refactors, should start with a
   message on Discord or a GitHub issue, so we can agree on the approach before

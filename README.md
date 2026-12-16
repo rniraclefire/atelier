@@ -91,6 +91,10 @@ For interoperability, Atelier reads and writes Roblox file formats so it can
 work with existing places. Atelier itself does not include any Roblox Studio
 code or assets.
 
+IMPORTANT: ATELIER IS A ROBLOX PLACE EDITOR INTENDED TO SUPPORT AND ONLY SUPPORT
+DEVELOPMENT OF ROBLOX GAMES. ATELIER IS NOT A REPLACEMENT FOR ROBLOX STUDIO NOR
+IS IT A REPLACEMENT FOR OTHER PLATFORMS.
+
 ### License
 
 Copyright (c) 2026 Brooke Nguyen on behalf of the Atelier project
