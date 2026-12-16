@@ -94,7 +94,7 @@ impl Layout {
         s.main_surface_border_stroke = Stroke::NONE;
         s.main_surface_border_rounding = CornerRadius::ZERO;
 
-        s.separator.width = theme.divider_width;
+        s.separator.width = theme.stroke_width;
         s.separator.color_idle = c.divider;
         s.separator.color_hovered = c.accent;
         s.separator.color_dragged = c.accent;
@@ -159,7 +159,7 @@ impl Layout {
 
         let ctx = ui.ctx();
         let c = &theme.palette;
-        let px = ctx.pixels_per_point().recip() * theme.divider_width;
+        let px = ctx.pixels_per_point().recip() * theme.stroke_width;
 
         for button in &viewer.tabs {
             let painter = ctx.layer_painter(button.layer);

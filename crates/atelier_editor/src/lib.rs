@@ -33,7 +33,7 @@ impl Editor {
             .frame(
                 frame
                     .inner_margin(Margin::ZERO)
-                    .outer_margin(Margin::symmetric(0, theme.divider_width as i8)),
+                    .outer_margin(Margin::symmetric(0, theme.stroke_width as i8)),
             )
             .show(&ctx, |ui| {
                 self.layout

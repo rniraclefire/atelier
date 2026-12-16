@@ -1,11 +1,9 @@
 use egui::*;
+use palette::Srgb;
 
 use crate::Theme;
 
-use super::{
-    model::{ColorModel, Hsv},
-    picker::ColorPicker,
-};
+use super::{picker::ColorPicker, swatch::Swatch};
 
 pub struct ColorButton<'a> {
     picker: ColorPicker<'a>,
@@ -22,7 +20,7 @@ impl<'a> ColorButton<'a> {
 impl Widget for ColorButton<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let open_id = self.picker.id.with("open");
-        let fill = Hsv::from_rgb(*self.picker.rgb).to_color32();
+        let fill = Srgb::from(*self.picker.rgb).to_color32();
         let mut response = ui.add(
             Button::new(())
                 .fill(fill)

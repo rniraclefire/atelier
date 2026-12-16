@@ -3,7 +3,7 @@ use egui::*;
 const DRAG_STEPS_ACROSS_RANGE: f32 = 255.0;
 
 #[derive(Clone, Copy)]
-pub(crate) struct Channel {
+pub struct Channel {
     scale: f32,
     min: f32,
     max: f32,

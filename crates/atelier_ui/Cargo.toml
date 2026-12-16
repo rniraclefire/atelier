@@ -9,6 +9,7 @@ license.workspace = true
 egui.workspace = true
 iconflow.workspace = true
 log.workspace = true
+palette.workspace = true
 
 [lints]
 workspace = true

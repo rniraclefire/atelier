@@ -1,25 +1,26 @@
 use egui::*;
+use palette::{Hsv, RgbHue};
 
-use super::model::Hsv;
+use super::swatch::Swatch;
 
 const GRID: u32 = 16;
 
-pub(super) struct Diamond {
+pub struct Diamond {
     pub center: Pos2,
     pub radius: f32,
 }
 
 impl Diamond {
-    pub fn paint(&self, painter: &Painter, hue: f32) {
+    pub fn paint(&self, painter: &Painter, hue: RgbHue) {
         let mut mesh = Mesh::default();
 
         for row in 0..=GRID {
             for column in 0..=GRID {
-                let color = Hsv {
+                let color = Hsv::new(
                     hue,
-                    saturation: column as f32 / GRID as f32,
-                    value: 1.0 - row as f32 / GRID as f32,
-                };
+                    column as f32 / GRID as f32,
+                    1.0 - row as f32 / GRID as f32,
+                );
                 mesh.colored_vertex(self.position(color), color.to_color32());
 
                 if row > 0 && column > 0 {
@@ -42,12 +43,12 @@ impl Diamond {
         self.center + vec2(x, y) * self.radius
     }
 
-    pub fn color_at(&self, position: Pos2, hue: f32) -> Hsv {
+    pub fn color_at(&self, position: Pos2, hue: RgbHue) -> Hsv {
         let point = (position - self.center) / self.radius;
-        Hsv {
+        Hsv::new(
             hue,
-            saturation: ((point.x + point.y + 1.0) / 2.0).clamp(0.0, 1.0),
-            value: ((1.0 + point.x - point.y) / 2.0).clamp(0.0, 1.0),
-        }
+            ((point.x + point.y + 1.0) / 2.0).clamp(0.0, 1.0),
+            ((1.0 + point.x - point.y) / 2.0).clamp(0.0, 1.0),
+        )
     }
 }
