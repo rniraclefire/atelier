@@ -13,7 +13,7 @@ use pack::ClassIconPack;
 
 const FALLBACK_CLASS: &str = "Object";
 
-type Cache = HashMap<(String, u32), Option<ImageSource<'static>>>;
+type Cache = HashMap<u32, HashMap<String, Option<ImageSource<'static>>>>;
 
 #[derive(Clone, Default)]
 pub struct ClassIcons {
@@ -48,21 +48,34 @@ impl ClassIcons {
     pub fn get<'a>(
         &self,
         ui: &Ui,
-        classes: impl IntoIterator<Item = &'a str>,
+        class: &str,
+        superclasses: impl IntoIterator<Item = &'a str>,
     ) -> Option<ImageSource<'static>> {
         let target = Theme::of(ui).icon_size * ui.ctx().pixels_per_point();
-        classes
-            .into_iter()
-            .chain([FALLBACK_CLASS])
-            .find_map(|class| self.find(class, target))
+        let mut cache = self
+            .cache
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let by_class = cache.entry(target.to_bits()).or_default();
+
+        if let Some(found) = by_class.get(class) {
+            return found.clone();
+        }
+
+        let found = self
+            .find(class, target)
+            .or_else(|| {
+                superclasses
+                    .into_iter()
+                    .find_map(|name| self.find(name, target))
+            })
+            .or_else(|| self.find(FALLBACK_CLASS, target));
+
+        by_class.insert(class.to_owned(), found.clone());
+        found
     }
 
     fn find(&self, class: &str, target: f32) -> Option<ImageSource<'static>> {
-        let key = (class.to_owned(), target.to_bits());
-        let mut cache = self.cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        cache
-            .entry(key)
-            .or_insert_with(|| self.packs.iter().find_map(|pack| pack.find(class, target)))
-            .clone()
+        self.packs.iter().find_map(|pack| pack.find(class, target))
     }
 }

@@ -10,6 +10,7 @@ egui.workspace = true
 iconflow.workspace = true
 include_dir.workspace = true
 log.workspace = true
+nucleo-matcher.workspace = true
 palette.workspace = true
 rust-ini.workspace = true
 

@@ -108,6 +108,12 @@ impl Theme {
             .inner_margin(self.spacing)
     }
 
+    pub fn window_frame(&self) -> Frame {
+        self.frame()
+            .stroke(self.divider_stroke())
+            .corner_radius(self.radius)
+    }
+
     fn apply(&self, style: &mut Style) {
         style.interaction.selectable_labels = false;
         self.apply_spacing(&mut style.spacing);

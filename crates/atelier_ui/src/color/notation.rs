@@ -52,6 +52,7 @@ impl Notation {
         let mut response = ComboBox::from_id_salt(id)
             .selected_text(self.label())
             .show_ui(ui, |ui| {
+                Theme::style_menu(ui);
                 for harmony in Self::ALL {
                     ui.selectable_value(self, harmony, harmony.label());
                 }
