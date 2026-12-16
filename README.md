@@ -47,34 +47,63 @@ currently under development, so any help is appreciated. [We have a contributing
 
 ## Progress
 
-- [x] Place Browser
-- [x] Dock Widgets
-- [x] Explorer UI
-- [x] Properties UI
-- [x] Viewport UI
-- [x] Status Bar
-- [x] Picking Instances
-- [ ] Inserting Instances
-- [ ] Output UI
-- [ ] Menu Bar w/ muda for MacOS
-- [ ] Ribbon Bar w/ Workspaces borrowed from Audacity 4
-- [ ] Script Editor w/ Monaco and external editor support
-- [ ] Playtesting
-- [ ] Saving places
-- [ ] Undo Redo
-- [ ] Building Tools UI
+### Editor
+
+- [x] Dockable panels
+- [x] Theming, with color harmonies
+- [ ] Place browser
+- [ ] Status bar
+- [ ] Menu bar
+- [ ] Ribbon bar
 - [ ] Settings UI
-- [ ] Run user plugins!!
-- [ ] Polish for 0.1
 
-Post 0.1:
+### Explorer
 
-- [ ] Device Emulator UI
-- [ ] UI Tools
-- [ ] Fetch from the Cloud for places
+- [x] Instance tree with class icons
+- [x] Fuzzy search
+- [x] Inserting instances
+- [ ] Deleting instances
+- [ ] Drag to reparent
+- [ ] Cut, copy, paste and duplicate
+
+### Properties
+
+- [x] Property list with fuzzy search
+- [x] Value editors: booleans, numbers, strings, enums, Vector2, Vector3,
+      CFrame, UDim, UDim2, Rect and NumberRange
+- [x] Color picker
+- [x] Context menu
+- [ ] Attributes
+- [ ] Tags
+
+### Viewport
+
+- [x] Rendering
+- [x] Free camera
+- [ ] Selecting instances in the viewport
+- [ ] Building tools (move, scale, rotate)
+
+### Scripting
+
+- [ ] Output panel
+- [ ] Script editor, ideally using Monaco
+- [ ] External editor support
+- [ ] Luau LSP
+- [ ] Run user plugins
+
+### Places
+
+- [ ] Undo and redo
+- [ ] Saving places
+- [ ] Playtesting
+
+### After 0.1
+
+- [ ] Device emulator
+- [ ] UI tools
+- [ ] Fetch places from the cloud
 - [ ] Publish to Roblox
-- [ ] Universal Import with Vertexia, Kinemium etc (obviously not Vortex files)
-- [ ] Atelier Multiplayer (maybe like Live Share?)
+- [ ] Atelier Multiplayer, like Live Share
 - [ ] Multi-client playtesting
 
 ## Legal Notice
