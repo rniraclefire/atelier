@@ -2,7 +2,7 @@ use std::{path::PathBuf, sync::Arc};
 
 use anyhow::Result;
 use atelier_editor::Editor;
-use atelier_ui::Theme;
+use atelier_ui::{ClassIcons, Theme};
 use atelier_viewport::Graphics;
 use eframe::{
     App, CreationContext, Frame, NativeOptions,
@@ -33,6 +33,9 @@ impl Atelier {
         let state_dir = eframe::storage_dir(Self::ID).unwrap_or_else(|| ".atelier".into());
         let assets = r_object_assets::AssetConfig::new(state_dir.join("ror"));
         let graphics = Graphics::new(gpu, cc, assets)?;
+
+        egui_extras::install_image_loaders(&cc.egui_ctx);
+        ClassIcons::new(None).install(&cc.egui_ctx);
 
         Ok(Self {
             screen: Screen::Editor(Box::new(

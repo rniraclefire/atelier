@@ -1,8 +1,14 @@
-use atelier_core::{Document, Edit, Place};
+mod icons;
+mod insert;
+mod tree;
+
+use atelier_core::Document;
 use atelier_ui::Theme;
 use egui::*;
-use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
+use egui_ltreeview::TreeViewState;
 use r_engine::InstanceId;
+
+use crate::tree::Tree;
 
 #[derive(Default)]
 pub struct Explorer {
@@ -10,69 +16,18 @@ pub struct Explorer {
 }
 
 impl Explorer {
-    const HOOK_INSET: f32 = 2.0;
-
-    fn children(place: &Place, id: InstanceId) -> Vec<InstanceId> {
-        place.dom().children_of(id).iter().copied().collect()
-    }
-
-    fn build_node(builder: &mut TreeViewBuilder<'_, InstanceId>, place: &Place, id: InstanceId) {
-        let name = place.name(id);
-        let children = Self::children(place, id);
-
-        let node = NodeBuilder::dir(id).default_open(false).label(name);
-
-        if children.is_empty() {
-            builder.node(node.closer(|ui, _| {
-                if let Some(parent) = place.dom().parent_of(id)
-                    && parent != place.world().game
-                {
-                    let rect = ui.max_rect();
-                    let stroke = ui.visuals().widgets.noninteractive.bg_stroke;
-                    let x = egui::Rangef::new(rect.left() - Self::HOOK_INSET, rect.right());
-                    ui.painter().hline(x, rect.center().y, stroke);
-                }
-            }));
-        } else if builder.node(node) {
-            for child in children {
-                Self::build_node(builder, place, child);
-            }
-        }
-
-        builder.close_dir();
-    }
-
-    pub fn show_tree(
-        &mut self,
-        ui: &mut Ui,
-        document: &mut Document,
-    ) -> (Response, Vec<Action<InstanceId>>) {
-        TreeView::new(ui.make_persistent_id("explorer")).show_state(
-            ui,
-            &mut self.tree_state,
-            |builder| {
-                let place = document.place();
-                for id in place.dom().children_of(place.world().game) {
-                    Self::build_node(builder, place, *id);
-                }
-            },
-        )
-    }
-
     pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
+        let theme = Theme::of(ui);
         ui.spacing_mut().item_spacing.y = 0.0;
-        ui.spacing_mut().interact_size.y = Theme::of(ui).row_height;
+        ui.spacing_mut().interact_size.y = theme.row_height;
 
-        let (_, actions) = ScrollArea::both()
+        let tree = Tree::new(document.place());
+        ScrollArea::both()
             .auto_shrink(false)
-            .show(ui, |ui| self.show_tree(ui, document))
-            .inner;
+            .show(ui, |ui| tree.show(ui, &mut self.tree_state));
 
-        for action in actions {
-            match action {
-                Action::SetSelected(ids) => document.push(Edit::Select(ids)),
-                _ => {}
-            }
+        for edit in tree.into_edits() {
+            document.push(edit);
         }
     }
 }

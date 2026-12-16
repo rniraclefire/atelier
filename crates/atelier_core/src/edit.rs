@@ -1,7 +1,19 @@
-use r_engine::{InstanceId, NameId, Str, Value};
+use r_engine::{ClassId, InstanceId, NameId, Str, Value};
 
 pub enum Edit {
     Select(Vec<InstanceId>),
+
+    Insert {
+        parents: Vec<InstanceId>,
+        class: ClassId,
+    },
+
+    Destroy(Vec<InstanceId>),
+
+    Reparent {
+        ids: Vec<InstanceId>,
+        parent: InstanceId,
+    },
 
     SetProperty {
         instance_id: InstanceId,

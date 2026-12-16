@@ -8,8 +8,10 @@ license.workspace = true
 [dependencies]
 egui.workspace = true
 iconflow.workspace = true
+include_dir.workspace = true
 log.workspace = true
 palette.workspace = true
+rust-ini.workspace = true
 
 [lints]
 workspace = true

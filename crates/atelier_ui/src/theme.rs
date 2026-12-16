@@ -39,8 +39,8 @@ impl Default for Theme {
 
             control_height: 24.0,
             row_height: 28.0,
-            icon_size: 16.8,
-            icon_inner_size: 8.4,
+            icon_size: 18.0,
+            icon_inner_size: 8.0,
 
             popup_width: 280.0,
             tooltip_width: 240.0,
@@ -75,6 +75,7 @@ impl Theme {
     pub fn style_menu(ui: &mut Ui) {
         let spacing = Self::of(ui).spacing;
         ui.spacing_mut().button_padding = vec2(spacing, 0.0);
+        ui.spacing_mut().item_spacing.y = 0.0;
     }
 
     pub fn corner_radius(&self) -> CornerRadius {

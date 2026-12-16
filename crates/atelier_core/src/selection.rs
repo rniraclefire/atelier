@@ -16,6 +16,10 @@ impl Selection {
         self.0.is_empty()
     }
 
+    pub(crate) fn retain(&mut self, f: impl Fn(&InstanceId) -> bool) {
+        self.0.retain(f);
+    }
+
     pub(crate) fn replace(&mut self, ids: Vec<InstanceId>) -> Vec<InstanceId> {
         std::mem::replace(&mut self.0, ids)
     }

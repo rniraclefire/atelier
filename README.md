@@ -21,25 +21,25 @@ Atelier is a high-fidelity, streamlined, and user-first workbench for Roblox dev
 
 - **Atelier is high-fidelity.**
 
-  Atelier looks and behaves just like Roblox,
-  thanks to Anime Vanguards' [ror](https://github.com/Anime-Vanguards/roblox-object-renderer),
-  [ree](https://github.com/Anime-Vanguards/roblox-engine-emulator) and
-  [rur](https://github.com/Anime-Vanguards/roblox-ui-renderer) runtimes.
-  <br/>
-  Atelier will also run many of the plugins you know and love.
+    Atelier looks and behaves just like Roblox,
+    thanks to Anime Vanguards' [ror](https://github.com/Anime-Vanguards/roblox-object-renderer),
+    [ree](https://github.com/Anime-Vanguards/roblox-engine-emulator) and
+    [rur](https://github.com/Anime-Vanguards/roblox-ui-renderer) runtimes.
+    <br/>
+    Atelier will also run many of the plugins you know and love.
 
 - **Atelier is streamlined.**
 
-  Atelier's user interface is unintrusive while performing better than Roblox Studio.
-  <br/>
-  Atelier will also boast an improved script editor alongside building tools.
+    Atelier's user interface is unintrusive while performing better than Roblox Studio.
+    <br/>
+    Atelier will also boast an improved script editor alongside building tools.
 
 - **Atelier is user-first.**
 
-  Deck out your Atelier with a plethora of theming and
-  customization options.
-  <br/>
-  Atelier is also [free-as-in-freedom](./LICENSE) open source software.
+    Deck out your Atelier with a plethora of theming and
+    customization options.
+    <br/>
+    Atelier is also [free-as-in-freedom](./LICENSE) open source software.
 
 Atelier is a project by and for the collective Roblox community. Atelier is
 currently under development, so any help is appreciated. [We have a contributing guide for those interested!](./CONTRIBUTING.md)
@@ -50,13 +50,13 @@ currently under development, so any help is appreciated. [We have a contributing
 
 ## Progress
 
-- [X] Place Browser
-- [X] Dock Widgets
-- [X] Explorer UI
-- [X] Properties UI
-- [X] Viewport UI
-- [X] Status Bar
-- [X] Picking Instances
+- [x] Place Browser
+- [x] Dock Widgets
+- [x] Explorer UI
+- [x] Properties UI
+- [x] Viewport UI
+- [x] Status Bar
+- [x] Picking Instances
 - [ ] Inserting Instances
 - [ ] Output UI
 - [ ] Menu Bar w/ muda for MacOS
@@ -92,6 +92,8 @@ work with existing places. Atelier itself does not include any Roblox Studio
 code or assets.
 
 ### License
+
+Copyright (c) 2026 Brooke Nguyen on behalf of the Atelier project
 
 Atelier is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License as published by the Free Software

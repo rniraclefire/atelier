@@ -1,6 +1,7 @@
 use std::cell::Ref;
 
-use r_engine::{Dom, Reflection, instance, record::Recorder};
+use anyhow::{Result, bail};
+use r_engine::{Dom, InstanceId, Reflection, instance, record::Recorder};
 
 use crate::{Edit, Place, Selection};
 
@@ -45,13 +46,70 @@ impl Document {
 
     pub fn flush(&mut self) {
         for edit in std::mem::take(&mut self.pending) {
-            self.apply(edit);
+            if let Err(error) = self.apply(edit) {
+                log::error!("failed to apply edit: {error}");
+            };
         }
     }
 
-    fn apply(&mut self, edit: Edit) -> Edit {
-        match edit {
+    fn restore_parents(&self, ids: &[InstanceId]) -> Edit {
+        Edit::Batch(
+            ids.iter()
+                .filter_map(|&id| {
+                    self.place.parent(id).map(|parent| Edit::Reparent {
+                        ids: vec![id],
+                        parent,
+                    })
+                })
+                .collect(),
+        )
+    }
+
+    fn apply(&mut self, edit: Edit) -> Result<Edit> {
+        Ok(match edit {
             Edit::Select(ids) => Edit::Select(self.selection.replace(ids)),
+
+            Edit::Insert { parents, class } => {
+                let mut children = Vec::with_capacity(parents.len());
+                for parent in parents {
+                    match self.place.insert(parent, class) {
+                        Ok(child) => children.push(child),
+                        Err(error) => {
+                            self.apply(Edit::Destroy(children))?;
+                            return Err(error);
+                        }
+                    }
+                }
+
+                let previous = self.selection.replace(children.clone());
+                Edit::Batch(vec![Edit::Destroy(children), Edit::Select(previous)])
+            }
+
+            Edit::Destroy(ids) => {
+                let previous = self.selection.ids().to_vec();
+                let restore = self.restore_parents(&ids);
+                let result = self.place.set_parent(&ids, None);
+
+                let place = &self.place;
+                self.selection.retain(|&id| place.is_in_game(id));
+
+                if let Err(error) = result {
+                    self.apply(restore)?;
+                    self.selection.replace(previous.to_vec());
+                    return Err(error);
+                }
+
+                Edit::Batch(vec![restore, Edit::Select(previous.to_vec())])
+            }
+
+            Edit::Reparent { ids, parent } => {
+                let restore = self.restore_parents(&ids);
+                if let Err(error) = self.place.set_parent(&ids, Some(parent)) {
+                    self.apply(restore)?;
+                    return Err(error);
+                }
+                restore
+            }
 
             Edit::SetProperty {
                 instance_id,
@@ -63,9 +121,7 @@ impl Document {
                     .get(instance_id, property_id)
                     .unwrap_or_default();
 
-                if let Err(error) = self.place().set(instance_id, property_id, value) {
-                    log::error!("failed to set property: {error:#}");
-                }
+                self.place().set(instance_id, property_id, value)?;
 
                 Edit::SetProperty {
                     instance_id,
@@ -82,9 +138,7 @@ impl Document {
                     .and_then(|instance| instance.cold().attributes.get(name.as_bytes()).cloned())
                     .unwrap_or_default();
 
-                if let Err(error) = self.place().set_attribute(id, name.clone(), value) {
-                    log::error!("failed to set attribute: {error:#}");
-                }
+                self.place().set_attribute(id, name.clone(), value)?;
 
                 Edit::SetAttribute {
                     id,
@@ -105,10 +159,10 @@ impl Document {
 
             Edit::Batch(mut edits) => {
                 for edit in std::mem::take(&mut edits) {
-                    edits.push(self.apply(edit));
+                    edits.push(self.apply(edit)?);
                 }
                 Edit::Batch(edits)
             }
-        }
+        })
     }
 }

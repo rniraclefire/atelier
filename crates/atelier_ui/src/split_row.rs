@@ -14,7 +14,7 @@ impl SplitRow {
     pub fn new(id_salt: impl Hash) -> Self {
         Self {
             id: Id::new(id_salt),
-            split: 0.5,
+            split: 0.4,
         }
     }
 

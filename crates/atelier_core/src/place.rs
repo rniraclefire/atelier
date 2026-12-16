@@ -120,6 +120,71 @@ impl Place {
         Ok(())
     }
 
+    pub fn parent(&self, id: InstanceId) -> Option<InstanceId> {
+        self.dom().parent_of(id)
+    }
+
+    pub fn set_parent(&self, ids: &[InstanceId], parent: Option<InstanceId>) -> Result<()> {
+        let mut state = self.state_mut();
+        let hooks = self.hooks();
+        for &id in ids {
+            instance::set_parent(&mut state, self.reflection(), &hooks, id, parent)
+                .map_err(|error| anyhow::anyhow!("couldn't set parent of {id:?}: {error:?}"))?;
+        }
+        Ok(())
+    }
+
+    pub fn insert(&self, parent: InstanceId, class: ClassId) -> Result<InstanceId> {
+        let name = &self.reflection().class(class).name;
+        instance::new_instance(
+            &mut self.state_mut(),
+            self.reflection(),
+            &self.hooks(),
+            name,
+            Some(parent),
+        )
+        .map_err(|error| anyhow::anyhow!("couldn't insert {name}: {error:?}"))
+    }
+
+    pub fn can_reparent(&self, id: InstanceId) -> bool {
+        let dom = self.dom();
+        let Some(instance) = dom.get(id) else {
+            return false;
+        };
+        let class = self.reflection().class(instance.class);
+        !class.service
+            && class.parent_lock != reflection::ParentLock::Class
+            && !instance.has(dom::flags::PARENT_LOCKED)
+    }
+
+    pub fn can_reparent_to(&self, id: InstanceId, parent: InstanceId) -> bool {
+        self.can_reparent(id) && id != parent && !self.is_descendant_of(parent, id)
+    }
+
+    pub fn is_descendant_of(&self, id: InstanceId, ancestor: InstanceId) -> bool {
+        self.dom().is_descendant_of(id, ancestor)
+    }
+
+    pub fn is_a(&self, id: InstanceId, class: &str) -> bool {
+        self.reflection().is_a(self.class_id(id), class)
+    }
+
+    pub fn exists(&self, id: InstanceId) -> bool {
+        self.dom().get(id).is_some()
+    }
+
+    pub fn is_in_game(&self, id: InstanceId) -> bool {
+        let game = self.world().game;
+        let mut current = Some(id);
+        while let Some(ancestor) = current {
+            if ancestor == game {
+                return true;
+            }
+            current = self.parent(ancestor);
+        }
+        false
+    }
+
     pub fn attributes(&self, id: InstanceId) -> Vec<(Str, Value)> {
         self.dom()
             .get(id)

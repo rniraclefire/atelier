@@ -1,10 +1,12 @@
+use std::rc::Rc;
+
 use atelier_ui::{ColorButton, Theme};
 use egui::{emath::Numeric, *};
 use r_engine::{
     Reflection, Str, Value,
     reflection::{EnumItemInfo, Limits},
 };
-use rbx_dom_weak::types::UDim;
+use rbx_dom_weak::types::{UDim, Variant};
 
 pub struct ValueEditor<'a> {
     pub id: Id,
@@ -84,6 +86,7 @@ impl Widget for ValueEditor<'_> {
                 let mut combo = ComboBox::new(id, "")
                     .selected_text(&selected_info.name)
                     .show_ui(ui, |ui| {
+                        Theme::style_menu(ui);
                         for item in &enum_info.items {
                             let EnumItemInfo { name, .. } = &reflection.enum_item_info(*item);
                             if ui.selectable_label(item == selected, name).clicked() {
@@ -108,6 +111,22 @@ impl Widget for ValueEditor<'_> {
                     ui.add(Self::drag_value(limits, &mut range.max).range(range.min..=f32::MAX))
                 })
             }),
+
+            Value::Dom(dom) => match Rc::make_mut(dom) {
+                Variant::CFrame(cframe) => Self::labeled_grid(ui, id, |ui| {
+                    Self::grid_row(ui, "Pos:", |ui| {
+                        Self::number_field(ui, limits, &mut cframe.position.x)
+                            | Self::number_field(ui, limits, &mut cframe.position.y)
+                            | Self::number_field(ui, limits, &mut cframe.position.z)
+                    }) | Self::grid_row(ui, "Rot:", |ui| {
+                        Self::number_field(ui, limits, &mut cframe.position.x)
+                            | Self::number_field(ui, limits, &mut cframe.position.y)
+                            | Self::number_field(ui, limits, &mut cframe.position.z)
+                    })
+                }),
+
+                unsupported => ui.weak(format!("{unsupported:?}")),
+            },
 
             unsupported => ui.weak(format!("{unsupported:?}")),
         }
