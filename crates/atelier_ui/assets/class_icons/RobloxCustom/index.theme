@@ -4,5 +4,5 @@ Comment=Bundled iconset of Atelier: https://github.com/rniraclefire/atelier
 Inherits=Roblox
 
 [standard]
-Size=32
+Size=24
 scale=1

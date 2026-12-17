@@ -29,11 +29,6 @@ pub struct Viewport {
 
 impl Viewport {
     pub fn show(&mut self, ui: &mut Ui, document: &mut Document, graphics: &Graphics) {
-        ui.label(format!(
-            "FPS: {}",
-            (1.0 / ui.input(|i| i.stable_dt)).round()
-        ));
-
         let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
         if rect.width() < 1.0 || rect.height() < 1.0 {
             return;
@@ -44,7 +39,6 @@ impl Viewport {
         });
 
         let now = Instant::now();
-        // (capped: a long pause, like the window in the background, doesn't burst every particle at once)
         let dt = self
             .last
             .map_or(0.0, |last| (now - last).as_secs_f64())

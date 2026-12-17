@@ -39,8 +39,8 @@ impl Default for Theme {
 
             control_height: 24.0,
             row_height: 28.0,
-            icon_size: 18.0,
-            icon_inner_size: 8.0,
+            icon_size: 20.0,
+            icon_inner_size: 12.0,
 
             popup_width: 280.0,
             tooltip_width: 240.0,
