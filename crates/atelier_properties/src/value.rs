@@ -6,7 +6,7 @@ use r_engine::{
     Reflection, Str, Value,
     reflection::{EnumItemInfo, Limits},
 };
-use rbx_dom_weak::types::{UDim, Variant};
+use rbx_dom_weak::types::{Matrix3, UDim, Variant, Vector3};
 
 pub struct ValueEditor<'a> {
     pub id: Id,
@@ -119,9 +119,14 @@ impl Widget for ValueEditor<'_> {
                             | Self::number_field(ui, limits, &mut cframe.position.y)
                             | Self::number_field(ui, limits, &mut cframe.position.z)
                     }) | Self::grid_row(ui, "Rot:", |ui| {
-                        Self::number_field(ui, limits, &mut cframe.position.x)
-                            | Self::number_field(ui, limits, &mut cframe.position.y)
-                            | Self::number_field(ui, limits, &mut cframe.position.z)
+                        let mut orientation = Self::orientation_degrees(&cframe.orientation);
+                        let response = Self::number_field(ui, limits, &mut orientation.x)
+                            | Self::number_field(ui, limits, &mut orientation.y)
+                            | Self::number_field(ui, limits, &mut orientation.z);
+                        if response.changed() {
+                            cframe.orientation = Self::orientation_from_degrees(orientation);
+                        }
+                        response
                     })
                 }),
 
@@ -195,5 +200,19 @@ impl<'a> ValueEditor<'a> {
         let contents = ui.horizontal(add_contents).inner;
         ui.end_row();
         label | contents
+    }
+
+    fn orientation_degrees(m: &Matrix3) -> glam::Vec3 {
+        let row = |v: &Vector3| glam::Vec3::new(v.x, v.y, v.z);
+        let mat = glam::Mat3::from_cols(row(&m.x), row(&m.y), row(&m.z)).transpose();
+        let (y, x, z) = mat.to_euler(glam::EulerRot::YXZ);
+        glam::Vec3::new(x, y, z).map(f32::to_degrees)
+    }
+
+    fn orientation_from_degrees(degrees: glam::Vec3) -> Matrix3 {
+        let r = degrees.map(f32::to_radians);
+        let mat = glam::Mat3::from_euler(glam::EulerRot::YXZ, r.y, r.x, r.z).transpose();
+        let row = |v: glam::Vec3| Vector3::new(v.x, v.y, v.z);
+        Matrix3::new(row(mat.x_axis), row(mat.y_axis), row(mat.z_axis))
     }
 }

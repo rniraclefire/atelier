@@ -320,6 +320,7 @@ dependencies = [
  "atelier_ui",
  "egui",
  "egui_ltreeview",
+ "glam",
  "r-engine",
  "rbx_dom_weak",
 ]

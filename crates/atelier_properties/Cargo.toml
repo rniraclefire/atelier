@@ -10,6 +10,7 @@ atelier_core.workspace = true
 atelier_ui.workspace = true
 egui.workspace = true
 egui_ltreeview.workspace = true
+glam.workspace = true
 r-engine.workspace = true
 rbx_dom_weak.workspace = true
 
