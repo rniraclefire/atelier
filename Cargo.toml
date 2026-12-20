@@ -14,9 +14,9 @@ atelier_editor = { path = "crates/atelier_editor" }
 atelier_explorer = { path = "crates/atelier_explorer" }
 atelier_graphics = { path = "crates/atelier_graphics" }
 atelier_home = { path = "crates/atelier_home" }
-atelier_host = { path = "crates/atelier_host" }
 atelier_output = { path = "crates/atelier_output" }
 atelier_properties = { path = "crates/atelier_properties" }
+atelier_session = { path = "crates/atelier_session" }
 atelier_ui = { path = "crates/atelier_ui" }
 atelier_viewport = { path = "crates/atelier_viewport" }
 

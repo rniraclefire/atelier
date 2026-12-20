@@ -8,7 +8,7 @@ license.workspace = true
 [dependencies]
 anyhow.workspace = true
 atelier_document.workspace = true
-atelier_host.workspace = true
+atelier_session.workspace = true
 atelier_ui.workspace = true
 eframe.workspace = true
 egui.workspace = true

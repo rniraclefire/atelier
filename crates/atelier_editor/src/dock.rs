@@ -1,6 +1,6 @@
 use atelier_explorer::Explorer;
-use atelier_host::Host;
 use atelier_properties::Properties;
+use atelier_session::Session;
 use atelier_ui::Theme;
 use atelier_viewport::Viewport;
 use egui::{Color32, CornerRadius, LayerId, Margin, Rect, Stroke, Ui, WidgetText};
@@ -45,7 +45,7 @@ struct TabButton {
 }
 
 struct PanelViewer<'a> {
-    host: &'a mut Host,
+    host: &'a mut Session,
     panels: &'a mut Panels,
     tabs: Vec<TabButton>,
 }
@@ -132,7 +132,7 @@ impl Layout {
         s
     }
 
-    pub fn show(&mut self, ui: &mut Ui, host: &mut Host, panels: &mut Panels) {
+    pub fn show(&mut self, ui: &mut Ui, host: &mut Session, panels: &mut Panels) {
         let theme = Theme::of(ui);
         let style = Self::style(&theme, ui.style());
 

@@ -4,7 +4,7 @@ mod thread;
 
 use std::time::Instant;
 
-use atelier_host::Host;
+use atelier_session::Session;
 use eframe::egui_wgpu;
 use egui::*;
 
@@ -29,9 +29,9 @@ impl Viewport {
     pub fn show(
         &mut self,
         ui: &mut Ui,
-        Host {
+        Session {
             document, graphics, ..
-        }: &mut Host,
+        }: &mut Session,
     ) {
         let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
         if rect.width() < 1.0 || rect.height() < 1.0 {

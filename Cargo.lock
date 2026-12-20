@@ -276,9 +276,9 @@ dependencies = [
  "atelier_document",
  "atelier_explorer",
  "atelier_graphics",
- "atelier_host",
  "atelier_output",
  "atelier_properties",
+ "atelier_session",
  "atelier_ui",
  "atelier_viewport",
  "egui",
@@ -290,7 +290,7 @@ name = "atelier_explorer"
 version = "0.1.0"
 dependencies = [
  "atelier_document",
- "atelier_host",
+ "atelier_session",
  "atelier_ui",
  "egui",
  "egui_ltreeview",
@@ -317,19 +317,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "atelier_host"
-version = "0.1.0"
-dependencies = [
- "atelier_document",
- "atelier_graphics",
- "linkme",
-]
-
-[[package]]
 name = "atelier_output"
 version = "0.1.0"
 dependencies = [
- "atelier_host",
+ "atelier_session",
 ]
 
 [[package]]
@@ -337,13 +328,22 @@ name = "atelier_properties"
 version = "0.1.0"
 dependencies = [
  "atelier_document",
- "atelier_host",
+ "atelier_session",
  "atelier_ui",
  "egui",
  "egui_ltreeview",
  "glam",
  "r-engine",
  "rbx_dom_weak",
+]
+
+[[package]]
+name = "atelier_session"
+version = "0.1.0"
+dependencies = [
+ "atelier_document",
+ "atelier_graphics",
+ "linkme",
 ]
 
 [[package]]
@@ -365,7 +365,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "atelier_document",
- "atelier_host",
+ "atelier_session",
  "atelier_ui",
  "eframe",
  "egui",

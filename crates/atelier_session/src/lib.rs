@@ -9,14 +9,14 @@ use crate::actions::Action;
 
 pub struct PickTarget {}
 
-pub struct Host {
+pub struct Session {
     pub document: Document,
     pub graphics: Graphics,
     pub actions_fired: HashSet<&'static str>,
     pub pick_target: Option<PickTarget>,
 }
 
-impl Host {
+impl Session {
     pub fn new(document: Document, graphics: Graphics) -> Self {
         Self {
             document,

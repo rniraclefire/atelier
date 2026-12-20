@@ -4,7 +4,7 @@ mod node;
 mod tree;
 mod value;
 
-use atelier_host::Host;
+use atelier_session::Session;
 use atelier_ui::{Search, TextField, Theme, Toolbar};
 use egui::*;
 use egui_ltreeview::{TreeView, TreeViewState};
@@ -20,7 +20,7 @@ pub struct Properties {
 }
 
 impl Properties {
-    pub fn show(&mut self, ui: &mut Ui, Host { document, .. }: &mut Host) {
+    pub fn show(&mut self, ui: &mut Ui, Session { document, .. }: &mut Session) {
         let &[id] = document.selection().ids().iter().as_slice() else {
             ui.centered_and_justified(|ui| {
                 ui.weak(if document.selection().is_empty() {

@@ -1,7 +1,7 @@
-use crate::Host;
+use crate::Session;
 pub use linkme;
 
-pub type Enabled = fn(&Host) -> bool;
+pub type Enabled = fn(&Session) -> bool;
 pub struct Action {
     pub id: &'static str,
     pub label: &'static str,
@@ -10,7 +10,7 @@ pub struct Action {
 }
 
 impl Action {
-    fn default_enabled(_: &Host) -> bool {
+    fn default_enabled(_: &Session) -> bool {
         true
     }
 

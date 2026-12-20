@@ -3,7 +3,7 @@ mod icons;
 mod insert;
 mod tree;
 
-use atelier_host::Host;
+use atelier_session::Session;
 use atelier_ui::{TextField, Toolbar};
 use egui::*;
 use egui_ltreeview::TreeViewState;
@@ -20,7 +20,7 @@ pub struct Explorer {
 }
 
 impl Explorer {
-    pub fn show(&mut self, ui: &mut Ui, Host { document, .. }: &mut Host) {
+    pub fn show(&mut self, ui: &mut Ui, Session { document, .. }: &mut Session) {
         ui.spacing_mut().item_spacing.y = 0.0;
         let searched = Toolbar::show(ui, |ui| {
             ui.add(

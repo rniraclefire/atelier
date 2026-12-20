@@ -1,5 +1,5 @@
 [package]
-name = "atelier_host"
+name = "atelier_session"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

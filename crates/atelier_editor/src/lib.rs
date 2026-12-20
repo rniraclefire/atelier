@@ -5,14 +5,14 @@ use std::path::Path;
 use anyhow::Result;
 use atelier_document::{Document, Place};
 use atelier_graphics::Graphics;
-use atelier_host::Host;
+use atelier_session::Session;
 use atelier_ui::Theme;
 use egui::*;
 
 use crate::dock::{Layout, Panels};
 
 pub struct Editor {
-    pub host: Host,
+    pub host: Session,
     pub panels: Panels,
     pub layout: Layout,
 }
@@ -20,7 +20,7 @@ pub struct Editor {
 impl Editor {
     pub fn open(path: &Path, graphics: Graphics) -> Result<Self> {
         let document = Document::new(Place::open(path)?);
-        let host = Host::new(document, graphics);
+        let host = Session::new(document, graphics);
 
         Ok(Self {
             host,
