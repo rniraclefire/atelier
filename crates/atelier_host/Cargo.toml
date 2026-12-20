@@ -8,6 +8,7 @@ license.workspace = true
 [dependencies]
 atelier_document.workspace = true
 atelier_graphics.workspace = true
+linkme.workspace = true
 
 [lints]
 workspace = true
