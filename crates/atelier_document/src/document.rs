@@ -8,7 +8,10 @@ use crate::{Edit, Place, Selection};
 pub struct Document {
     place: Place,
     selection: Selection,
+
     pending: Vec<Edit>,
+    undo: Vec<Edit>,
+    redo: Vec<Edit>,
 }
 
 impl Document {
@@ -16,7 +19,10 @@ impl Document {
         Self {
             place,
             selection: Default::default(),
+
             pending: Default::default(),
+            undo: Default::default(),
+            redo: Default::default(),
         }
     }
 
@@ -46,9 +52,29 @@ impl Document {
 
     pub fn flush(&mut self) {
         for edit in std::mem::take(&mut self.pending) {
-            if let Err(error) = self.apply(edit) {
-                log::error!("failed to apply edit: {error}");
-            };
+            match self.apply(edit) {
+                Ok(inverse) => {
+                    self.undo.push(inverse);
+                    self.redo.clear();
+                }
+                Err(error) => log::error!("failed to apply edit: {error}"),
+            }
+        }
+    }
+
+    pub fn undo(&mut self) {
+        if let Some(edit) = self.undo.pop() {
+            if let Ok(inverse) = self.apply(edit) {
+                self.redo.push(inverse);
+            }
+        }
+    }
+
+    pub fn redo(&mut self) {
+        if let Some(edit) = self.redo.pop() {
+            if let Ok(inverse) = self.apply(edit) {
+                self.undo.push(inverse);
+            }
         }
     }
 
