@@ -4,7 +4,7 @@ mod node;
 mod tree;
 mod value;
 
-use atelier_core::Document;
+use atelier_document::Document;
 use atelier_ui::{Search, TextField, Theme, Toolbar};
 use egui::*;
 use egui_ltreeview::{TreeView, TreeViewState};

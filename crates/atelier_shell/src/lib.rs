@@ -3,7 +3,7 @@ mod dock;
 use std::path::Path;
 
 use anyhow::Result;
-use atelier_core::{Document, Place};
+use atelier_document::{Document, Place};
 use atelier_ui::Theme;
 use atelier_viewport::Graphics;
 use egui::*;

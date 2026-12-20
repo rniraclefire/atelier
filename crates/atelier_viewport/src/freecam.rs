@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use atelier_core::Place;
+use atelier_document::Place;
 use glam::Vec3;
 use r_object::render::{ViewRequest, camera::CameraSpec};
 use rbx_dom_weak::types::{CFrame, Matrix3, Variant, Vector3};

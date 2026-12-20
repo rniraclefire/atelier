@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use atelier_core::Place;
+use atelier_document::Place;
 use atelier_ui::Search;
 use r_engine::InstanceId;
 

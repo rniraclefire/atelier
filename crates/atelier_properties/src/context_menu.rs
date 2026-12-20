@@ -1,4 +1,4 @@
-use atelier_core::Document;
+use atelier_document::Document;
 use atelier_ui::Theme;
 use egui::*;
 use r_engine::InstanceId;

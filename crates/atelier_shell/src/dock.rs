@@ -1,4 +1,4 @@
-use atelier_core::Document;
+use atelier_document::Document;
 use atelier_explorer::Explorer;
 use atelier_properties::Properties;
 use atelier_ui::Theme;

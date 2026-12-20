@@ -1,6 +1,6 @@
 use std::{cell::RefCell, collections::BTreeMap};
 
-use atelier_core::{Edit, Place};
+use atelier_document::{Edit, Place};
 use atelier_ui::{Search, SplitRow};
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeViewBuilder};

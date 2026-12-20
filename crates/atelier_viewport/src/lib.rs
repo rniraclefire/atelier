@@ -5,7 +5,7 @@ mod thread;
 
 use std::time::Instant;
 
-use atelier_core::Document;
+use atelier_document::Document;
 use eframe::egui_wgpu;
 use egui::*;
 

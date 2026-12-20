@@ -1,7 +1,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::Result;
-use atelier_editor::Editor;
+use atelier_shell::Editor;
 use atelier_ui::{ClassIcons, Theme};
 use atelier_viewport::Graphics;
 use eframe::{

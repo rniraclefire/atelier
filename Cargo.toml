@@ -9,15 +9,15 @@ rust-version = "1.95"
 license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
-atelier_actions = { path = "crates/atelier_actions" }
-atelier_core = { path = "crates/atelier_core" }
-atelier_editor = { path = "crates/atelier_editor" }
+atelier_document = { path = "crates/atelier_document" }
 atelier_explorer = { path = "crates/atelier_explorer" }
 atelier_home = { path = "crates/atelier_home" }
 atelier_output = { path = "crates/atelier_output" }
 atelier_properties = { path = "crates/atelier_properties" }
+atelier_shell = { path = "crates/atelier_shell" }
 atelier_ui = { path = "crates/atelier_ui" }
 atelier_viewport = { path = "crates/atelier_viewport" }
+atelier_workspace = { path = "crates/atelier_workspace" }
 
 anyhow = "=1.0.100"
 clap = { version = "4.6.10", features = ["derive"] }

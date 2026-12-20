@@ -3,7 +3,7 @@ mod icons;
 mod insert;
 mod tree;
 
-use atelier_core::Document;
+use atelier_document::Document;
 use atelier_ui::{TextField, Toolbar};
 use egui::*;
 use egui_ltreeview::TreeViewState;

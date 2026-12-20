@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use atelier_core::{Edit, Place};
+use atelier_document::{Edit, Place};
 use atelier_ui::{Button, ButtonStyle, Theme};
 use egui::*;
 use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
