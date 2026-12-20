@@ -1,28 +1,28 @@
 pub mod actions;
-mod session;
 
 use std::collections::HashSet;
 
 use atelier_document::Document;
 use atelier_graphics::Graphics;
-pub use session::Session;
 
 use crate::actions::Action;
 
+pub struct PickTarget {}
+
 pub struct Host {
     pub document: Document,
-    pub session: Session,
     pub graphics: Graphics,
     pub actions_fired: HashSet<&'static str>,
+    pub pick_target: Option<PickTarget>,
 }
 
 impl Host {
-    pub fn new(document: Document, session: Session, graphics: Graphics) -> Self {
+    pub fn new(document: Document, graphics: Graphics) -> Self {
         Self {
             document,
-            session,
             graphics,
             actions_fired: Default::default(),
+            pick_target: Default::default(),
         }
     }
 

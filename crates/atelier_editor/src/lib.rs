@@ -20,7 +20,7 @@ pub struct Editor {
 impl Editor {
     pub fn open(path: &Path, graphics: Graphics) -> Result<Self> {
         let document = Document::new(Place::open(path)?);
-        let host = Host::new(document, Default::default(), graphics);
+        let host = Host::new(document, graphics);
 
         Ok(Self {
             host,
