@@ -39,7 +39,8 @@ impl Atelier {
 
         Ok(Self {
             screen: Screen::Editor(Box::new(
-                Editor::open(&PathBuf::from(Atelier::TESTBED)).expect("ur stupid"),
+                Editor::open(&PathBuf::from(Atelier::TESTBED), graphics.clone())
+                    .expect("ur stupid"),
             )),
             graphics,
         })
@@ -66,8 +67,8 @@ impl App for Atelier {
         match &mut self.screen {
             Screen::Home => todo!(),
             Screen::Editor(editor) => {
-                editor.show(ctx, &self.graphics);
-                editor.document.flush();
+                editor.show(ctx);
+                editor.host.document.flush();
             }
         }
     }

@@ -1,7 +1,5 @@
-use atelier_document::Document;
 use atelier_explorer::Explorer;
-use atelier_graphics::Graphics;
-use atelier_host::{Host, Session};
+use atelier_host::Host;
 use atelier_properties::Properties;
 use atelier_ui::Theme;
 use atelier_viewport::Viewport;
@@ -46,13 +44,13 @@ struct TabButton {
     rect: Rect,
 }
 
-struct PanelViewer<'p, 'h> {
-    panels: &'p mut Panels,
-    host: &'p mut Host<'h>,
+struct PanelViewer<'a> {
+    host: &'a mut Host,
+    panels: &'a mut Panels,
     tabs: Vec<TabButton>,
 }
 
-impl TabViewer for PanelViewer<'_, '_> {
+impl TabViewer for PanelViewer<'_> {
     type Tab = Panel;
 
     fn title(&mut self, panel: &mut Self::Tab) -> WidgetText {
@@ -134,22 +132,9 @@ impl Layout {
         s
     }
 
-    pub fn show(
-        &mut self,
-        ui: &mut Ui,
-        document: &mut Document,
-        graphics: &Graphics,
-        session: &mut Session,
-        panels: &mut Panels,
-    ) {
+    pub fn show(&mut self, ui: &mut Ui, host: &mut Host, panels: &mut Panels) {
         let theme = Theme::of(ui);
         let style = Self::style(&theme, ui.style());
-
-        let host = &mut Host {
-            document,
-            graphics,
-            session,
-        };
 
         let mut viewer = PanelViewer {
             host,
