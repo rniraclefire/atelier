@@ -48,7 +48,7 @@ struct TabButton {
 
 struct PanelViewer<'p, 'h> {
     panels: &'p mut Panels,
-    host: &'h mut Host<'h>,
+    host: &'p mut Host<'h>,
     tabs: Vec<TabButton>,
 }
 

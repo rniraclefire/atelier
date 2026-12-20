@@ -52,11 +52,16 @@ impl Document {
 
     pub fn flush(&mut self) {
         for edit in std::mem::take(&mut self.pending) {
+            let recorded = !matches!(edit, Edit::Select(_));
+            let before = self.selection.ids().to_vec();
+
             match self.apply(edit) {
-                Ok(inverse) => {
-                    self.undo.push(inverse);
+                Ok(inverse) if recorded => {
+                    self.undo
+                        .push(Edit::Batch(vec![inverse, Edit::Select(before)]));
                     self.redo.clear();
                 }
+                Ok(_) => {}
                 Err(error) => log::error!("failed to apply edit: {error}"),
             }
         }
@@ -187,6 +192,7 @@ impl Document {
                 for edit in std::mem::take(&mut edits) {
                     edits.push(self.apply(edit)?);
                 }
+                edits.reverse();
                 Edit::Batch(edits)
             }
         })

@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use atelier_document::{Edit, Place};
+use atelier_document::{Document, Edit, Place};
 use atelier_ui::{Button, ButtonStyle, Theme};
 use egui::*;
 use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
@@ -9,7 +9,7 @@ use r_engine::InstanceId;
 use crate::{filter::Filter, icons::class_icon, insert::Insert};
 
 pub struct Tree<'a> {
-    place: &'a Place,
+    document: &'a Document,
     filter: Option<&'a Filter>,
     insert: RefCell<&'a mut Insert>,
     edits: RefCell<Vec<Edit>>,
@@ -18,9 +18,9 @@ pub struct Tree<'a> {
 impl<'a> Tree<'a> {
     const HOOK_INSET: f32 = 2.0;
 
-    pub fn new(place: &'a Place, filter: Option<&'a Filter>, insert: &'a mut Insert) -> Self {
+    pub fn new(document: &'a Document, filter: Option<&'a Filter>, insert: &'a mut Insert) -> Self {
         Self {
-            place,
+            document,
             filter,
             insert: RefCell::new(insert),
             edits: RefCell::default(),
@@ -31,6 +31,10 @@ impl<'a> Tree<'a> {
         self.edits.into_inner()
     }
 
+    fn place(&self) -> &'a Place {
+        self.document.place()
+    }
+
     pub fn show(&self, ui: &mut Ui, state: &mut TreeViewState<InstanceId>) {
         ui.spacing_mut().interact_size.y = Theme::of(ui).row_height;
 
@@ -39,8 +43,12 @@ impl<'a> Tree<'a> {
             None => ui.make_persistent_id("explorer"),
         };
 
+        // Must run before `show_state`, which holds `state` for the whole closure.
+        self.sync_selection(state);
+
         let (_, actions) = TreeView::new(id).show_state(ui, state, |builder| {
-            for &id in self.place.dom().children_of(self.place.world().game) {
+            let place = self.place();
+            for &id in place.dom().children_of(place.world().game) {
                 self.build_node(builder, id);
             }
         });
@@ -48,6 +56,29 @@ impl<'a> Tree<'a> {
         for action in actions {
             if let Action::SetSelected(ids) = action {
                 self.push(Edit::Select(ids));
+            }
+        }
+    }
+
+    /// If something outside the tree changed the selection (insert, undo,
+    /// viewport), show it here and expand its parents. When the tree made
+    /// the change itself the two already match, so this does nothing.
+    fn sync_selection(&self, state: &mut TreeViewState<InstanceId>) {
+        let selected = self.document.selection().ids();
+        if state.selected().as_slice() == selected {
+            return;
+        }
+
+        state.set_selected(selected.to_vec());
+
+        // egui_ltreeview 0.6.1's expand_parents_of is an unimplemented stub,
+        // so walk the parents ourselves.
+        let place = self.place();
+        for &id in selected {
+            let mut parent = place.parent(id);
+            while let Some(p) = parent {
+                state.set_openness(p, true);
+                parent = place.parent(p);
             }
         }
     }
@@ -61,7 +92,7 @@ impl<'a> Tree<'a> {
     }
 
     fn children(&self, id: InstanceId) -> Vec<InstanceId> {
-        self.place
+        self.place()
             .dom()
             .children_of(id)
             .iter()
@@ -92,8 +123,9 @@ impl<'a> Tree<'a> {
     }
 
     fn show_label(&self, ui: &mut Ui, id: InstanceId) {
-        class_icon(ui, self.place.reflection(), &self.place.class(id).name);
-        ui.label(self.place.name(id));
+        let place = self.place();
+        class_icon(ui, place.reflection(), &place.class(id).name);
+        ui.label(place.name(id));
 
         let popup_id = Id::new(("explorer_insert", id));
         let hovered = ui.rect_contains_pointer(ui.max_rect());
@@ -121,10 +153,11 @@ impl<'a> Tree<'a> {
     }
 
     fn paint_hook(&self, ui: &mut Ui, id: InstanceId) {
-        let Some(parent) = self.place.dom().parent_of(id) else {
+        let place = self.place();
+        let Some(parent) = place.dom().parent_of(id) else {
             return;
         };
-        if parent == self.place.world().game {
+        if parent == place.world().game {
             return;
         }
 

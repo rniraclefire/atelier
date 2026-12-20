@@ -3,7 +3,6 @@ mod icons;
 mod insert;
 mod tree;
 
-use atelier_document::Document;
 use atelier_host::Host;
 use atelier_ui::{TextField, Toolbar};
 use egui::*;
@@ -43,7 +42,7 @@ impl Explorer {
             None => &mut self.tree_state,
         };
 
-        let tree = Tree::new(document.place(), filter.as_ref(), &mut self.insert);
+        let tree = Tree::new(document, filter.as_ref(), &mut self.insert);
         ScrollArea::both()
             .auto_shrink(false)
             .show(ui, |ui| tree.show(ui, state));
