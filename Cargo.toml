@@ -26,6 +26,7 @@ env_logger = "0.11.8"
 glam = "=0.30.10"
 image = { version = "0.25", default-features = false, features = ["png"] }
 include_dir = "0.7.4"
+linkme = "0.3.40"
 log = "0.4.27"
 muda = "0.22.0"
 nucleo-matcher = "0.3.1"
