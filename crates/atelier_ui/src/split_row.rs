@@ -36,19 +36,26 @@ impl SplitRow {
         ui: &mut Ui,
         add_contents: impl FnOnce(&mut Ui, &mut Ui) -> R,
     ) -> InnerResponse<R> {
-        let max_rect = ui.max_rect();
         let Theme { spacing, .. } = Theme::of(ui);
-        let content_rect = Rect::from_min_max(
-            max_rect.left_top(),
-            pos2(max_rect.right() - spacing, max_rect.bottom()),
+        let height = self
+            .cached_height(ui.ctx())
+            .unwrap_or(ui.spacing().interact_size.y);
+        let available = ui.available_rect_before_wrap();
+        let content_rect = Rect::from_min_size(
+            available.left_top(),
+            vec2(available.width() - spacing, height),
         );
 
         let split = content_rect.left() + content_rect.width() * self.split - spacing;
 
-        let mut name_ui = ui.new_child(UiBuilder::new().max_rect(Rect::from_min_max(
-            content_rect.min,
-            pos2(split, content_rect.bottom()),
-        )));
+        let mut name_ui = ui.new_child(
+            UiBuilder::new()
+                .max_rect(Rect::from_min_max(
+                    content_rect.min,
+                    pos2(split, content_rect.bottom()),
+                ))
+                .layout(Layout::left_to_right(Align::Center)),
+        );
 
         let mut value_ui = ui.new_child(
             UiBuilder::new()
@@ -61,11 +68,10 @@ impl SplitRow {
 
         let inner = add_contents(&mut name_ui, &mut value_ui);
 
-        ui.advance_cursor_after_rect(name_ui.min_rect());
-
-        let measured = value_ui
+        let measured = name_ui
             .min_rect()
             .height()
+            .max(value_ui.min_rect().height())
             .max(ui.spacing().interact_size.y);
 
         if self.cached_height(ui.ctx()) != Some(measured) {
@@ -74,6 +80,8 @@ impl SplitRow {
         }
 
         let rect = Rect::from_min_size(content_rect.min, vec2(content_rect.width(), measured));
+        ui.advance_cursor_after_rect(rect);
+
         let response = ui.interact(rect, self.id, Sense::hover());
         InnerResponse::new(inner, response)
     }

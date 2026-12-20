@@ -50,10 +50,11 @@ impl Properties {
 
         if std::mem::take(&mut self.attribute_creator.submitted) {
             let name = std::mem::take(&mut self.attribute_creator.name);
+            let value = std::mem::take(&mut self.attribute_creator.kind).value();
             let edits = selection.iter().map(|id| Edit::SetAttribute {
                 id: *id,
                 name: Str::new(name.as_bytes()),
-                value: Value::Bool(false),
+                value: value.clone(),
             });
             session.document.push(Edit::Batch(edits.collect()));
         }

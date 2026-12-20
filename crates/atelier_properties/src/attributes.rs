@@ -1,10 +1,12 @@
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, rc::Rc};
 
+use atelier_document::REFLECTION;
 use atelier_session::Session;
-use atelier_ui::SplitRow;
+use atelier_ui::{AnchoredPopup, Button, SplitRow, Theme};
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeViewBuilder};
-use r_engine::{InstanceId, Value};
+use r_engine::{InstanceId, Str, Value, value::FontValue};
+use rbx_dom_weak::types::*;
 
 use crate::{
     Node,
@@ -56,24 +58,168 @@ impl AttributeView {
 #[derive(Default)]
 pub struct AttributeCreator {
     pub name: String,
+    pub kind: AttributeKind,
     pub submitted: bool,
 }
 
 impl AttributeCreator {
     pub fn show(&mut self, ui: &mut Ui) {
-        Popup::from_toggle_button_response(&ui.button("New"))
-            .align(RectAlign::TOP)
-            .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
-            .show(|ui| {
-                ui.weak("Name");
-                ui.text_edit_singleline(&mut self.name);
+        let theme = Theme::of(ui);
 
-                ui.weak("Type");
+        AnchoredPopup::new(Id::new("attribute_creator")).show(&ui.button("New"), |ui| {
+            ui.set_width(theme.popup_width);
 
-                if ui.button("Create").clicked() {
+            SplitRow::new("attributes_creator_name").show(ui, |name_ui, value_ui| {
+                name_ui.label("Name");
+                value_ui.add(
+                    TextEdit::singleline(&mut self.name)
+                        .hint_text("Attribute")
+                        .margin(theme.spacing),
+                );
+            });
+
+            SplitRow::new("attributes_creator_type").show(ui, |name_ui, value_ui| {
+                name_ui.label("Type");
+                ComboBox::from_id_salt("attributes_creator_type")
+                    .selected_text(self.kind.label())
+                    .show_ui(value_ui, |ui| {
+                        Theme::style_menu(ui);
+                        for kind in AttributeKind::ALL {
+                            ui.selectable_value(&mut self.kind, kind, kind.label());
+                        }
+                    });
+            });
+
+            let error = r_engine::lua::instance::attribute_name_error(self.name.as_bytes())
+                .filter(|_| !self.name.is_empty());
+
+            if let Some(message) = &error {
+                ui.add(
+                    Label::new(
+                        RichText::new(String::from_utf8_lossy(message)).color(theme.palette.danger),
+                    )
+                    .wrap(),
+                );
+            }
+
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let valid = error.is_none() && !self.name.is_empty();
+                if ui
+                    .add_enabled(valid, Button::default().text("Create"))
+                    .clicked()
+                {
                     self.submitted = true;
                     ui.close();
-                };
+                }
+
+                if ui.add(Button::default().text("Cancel")).clicked() {
+                    ui.close();
+                }
             });
+        });
+    }
+}
+
+#[derive(Default, Debug, Copy, Clone, PartialEq, Eq)]
+pub enum AttributeKind {
+    Boolean,
+    BrickColor,
+    CFrame,
+    Color3,
+    ColorSequence,
+    Font,
+    Instance,
+    Number,
+    NumberSequence,
+    Rect,
+    #[default]
+    String,
+    UDim,
+    UDim2,
+    Vector2,
+    Vector3,
+}
+
+impl AttributeKind {
+    pub const ALL: [Self; 15] = [
+        Self::Boolean,
+        Self::BrickColor,
+        Self::CFrame,
+        Self::Color3,
+        Self::ColorSequence,
+        Self::Font,
+        Self::Instance,
+        Self::Number,
+        Self::NumberSequence,
+        Self::Rect,
+        Self::String,
+        Self::UDim,
+        Self::UDim2,
+        Self::Vector2,
+        Self::Vector3,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Boolean => "boolean",
+            Self::BrickColor => "BrickColor",
+            Self::CFrame => "CFrame",
+            Self::Color3 => "Color3",
+            Self::ColorSequence => "ColorSequence",
+            Self::Font => "Font",
+            Self::Instance => "Instance",
+            Self::Number => "number",
+            Self::NumberSequence => "NumberSequence",
+            Self::Rect => "Rect",
+            Self::String => "string",
+            Self::UDim => "UDim",
+            Self::UDim2 => "UDim2",
+            Self::Vector2 => "Vector2",
+            Self::Vector3 => "Vector3",
+        }
+    }
+
+    // FUCK YOU
+    pub fn value(self) -> Value {
+        match self {
+            Self::Boolean => Value::Bool(false),
+            Self::BrickColor => {
+                Value::Dom(Rc::new(Variant::BrickColor(BrickColor::MediumStoneGrey)))
+            }
+            Self::CFrame => Value::Dom(Rc::new(Variant::CFrame(CFrame::identity()))),
+            Self::Color3 => Value::Color3(Color3::new(1.0, 1.0, 1.0)),
+            Self::ColorSequence => Value::ColorSequence(Rc::new(ColorSequence {
+                keypoints: vec![
+                    ColorSequenceKeypoint::new(0.0, Color3::new(1.0, 1.0, 1.0)),
+                    ColorSequenceKeypoint::new(1.0, Color3::new(1.0, 1.0, 1.0)),
+                ],
+            })),
+            Self::Font => Value::Font(Rc::new(FontValue {
+                family: "Source Sans Pro".into(),
+                weight: REFLECTION
+                    .enum_item("FontWeight", "Regular")
+                    .expect("FontWeight.Regular exists"),
+                style: REFLECTION
+                    .enum_item("FontStyle", "Regular")
+                    .expect("FontStyle.Regular exists"),
+            })),
+            Self::Instance => Value::NoInstance,
+            Self::Number => Value::Number(0.0),
+            Self::NumberSequence => Value::NumberSequence(Rc::new(NumberSequence {
+                keypoints: vec![
+                    NumberSequenceKeypoint::new(0.0, 1.0, 0.0),
+                    NumberSequenceKeypoint::new(1.0, 1.0, 0.0),
+                ],
+            })),
+            Self::Rect => Value::Rect(rbx_dom_weak::types::Rect::new(
+                Vector2::new(0.0, 0.0),
+                Vector2::new(0.0, 0.0),
+            )),
+            Self::String => Value::String(Str::new(&[])),
+            Self::UDim => Value::UDim(UDim::new(0.0, 0)),
+            Self::UDim2 => Value::UDim2(UDim2::new(UDim::new(0.0, 0), UDim::new(0.0, 0))),
+            Self::Vector2 => Value::Vector2(Vector2::new(0.0, 0.0)),
+            Self::Vector3 => Value::Vector3(Vector3::new(0.0, 0.0, 0.0)),
+        }
     }
 }

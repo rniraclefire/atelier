@@ -1,3 +1,4 @@
+mod anchored_popup;
 mod button;
 mod class_icons;
 mod color;
@@ -9,6 +10,7 @@ mod text_field;
 mod theme;
 mod toolbar;
 
+pub use anchored_popup::AnchoredPopup;
 pub use button::{Button, ButtonStyle};
 pub use class_icons::ClassIcons;
 pub use color::{ColorButton, ColorPicker};
