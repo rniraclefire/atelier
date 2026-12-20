@@ -31,10 +31,6 @@ impl<'a> Tree<'a> {
         self.edits.into_inner()
     }
 
-    fn place(&self) -> &'a Place {
-        self.document.place()
-    }
-
     pub fn show(&self, ui: &mut Ui, state: &mut TreeViewState<InstanceId>) {
         ui.spacing_mut().interact_size.y = Theme::of(ui).row_height;
 
@@ -43,11 +39,10 @@ impl<'a> Tree<'a> {
             None => ui.make_persistent_id("explorer"),
         };
 
-        // Must run before `show_state`, which holds `state` for the whole closure.
         self.sync_selection(state);
 
         let (_, actions) = TreeView::new(id).show_state(ui, state, |builder| {
-            let place = self.place();
+            let place = self.document.place();
             for &id in place.dom().children_of(place.world().game) {
                 self.build_node(builder, id);
             }
@@ -73,7 +68,7 @@ impl<'a> Tree<'a> {
 
         // egui_ltreeview 0.6.1's expand_parents_of is an unimplemented stub,
         // so walk the parents ourselves.
-        let place = self.place();
+        let place = self.document.place();
         for &id in selected {
             let mut parent = place.parent(id);
             while let Some(p) = parent {
@@ -92,7 +87,8 @@ impl<'a> Tree<'a> {
     }
 
     fn children(&self, id: InstanceId) -> Vec<InstanceId> {
-        self.place()
+        self.document
+            .place()
             .dom()
             .children_of(id)
             .iter()
@@ -123,7 +119,7 @@ impl<'a> Tree<'a> {
     }
 
     fn show_label(&self, ui: &mut Ui, id: InstanceId) {
-        let place = self.place();
+        let place = self.document.place();
         class_icon(ui, place.reflection(), &place.class(id).name);
         ui.label(place.name(id));
 
@@ -153,7 +149,7 @@ impl<'a> Tree<'a> {
     }
 
     fn paint_hook(&self, ui: &mut Ui, id: InstanceId) {
-        let place = self.place();
+        let place = self.document.place();
         let Some(parent) = place.dom().parent_of(id) else {
             return;
         };
