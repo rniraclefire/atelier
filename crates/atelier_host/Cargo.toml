@@ -1,11 +1,13 @@
 [package]
-name = "atelier_workspace"
+name = "atelier_host"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+atelier_document.workspace = true
+atelier_graphics.workspace = true
 
 [lints]
 workspace = true

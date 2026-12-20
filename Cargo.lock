@@ -244,8 +244,9 @@ name = "atelier"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "atelier_editor",
+ "atelier_graphics",
  "atelier_home",
- "atelier_shell",
  "atelier_ui",
  "atelier_viewport",
  "eframe",
@@ -268,14 +269,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "atelier_editor"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "atelier_document",
+ "atelier_explorer",
+ "atelier_graphics",
+ "atelier_host",
+ "atelier_output",
+ "atelier_properties",
+ "atelier_ui",
+ "atelier_viewport",
+ "egui",
+ "egui_dock",
+]
+
+[[package]]
 name = "atelier_explorer"
 version = "0.1.0"
 dependencies = [
  "atelier_document",
+ "atelier_host",
  "atelier_ui",
  "egui",
  "egui_ltreeview",
  "r-engine",
+]
+
+[[package]]
+name = "atelier_graphics"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "eframe",
+ "r-object",
 ]
 
 [[package]]
@@ -289,36 +317,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "atelier_host"
+version = "0.1.0"
+dependencies = [
+ "atelier_document",
+ "atelier_graphics",
+]
+
+[[package]]
 name = "atelier_output"
 version = "0.1.0"
+dependencies = [
+ "atelier_host",
+]
 
 [[package]]
 name = "atelier_properties"
 version = "0.1.0"
 dependencies = [
  "atelier_document",
+ "atelier_host",
  "atelier_ui",
  "egui",
  "egui_ltreeview",
  "glam",
  "r-engine",
  "rbx_dom_weak",
-]
-
-[[package]]
-name = "atelier_shell"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "atelier_document",
- "atelier_explorer",
- "atelier_output",
- "atelier_properties",
- "atelier_ui",
- "atelier_viewport",
- "atelier_workspace",
- "egui",
- "egui_dock",
 ]
 
 [[package]]
@@ -340,6 +364,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "atelier_document",
+ "atelier_host",
  "atelier_ui",
  "eframe",
  "egui",
@@ -351,10 +376,6 @@ dependencies = [
  "rbx_dom_weak",
  "wgpu",
 ]
-
-[[package]]
-name = "atelier_workspace"
-version = "0.1.0"
 
 [[package]]
 name = "atomic-waker"

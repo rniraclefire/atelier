@@ -1,8 +1,8 @@
-use atelier_document::Document;
 use atelier_explorer::Explorer;
+use atelier_host::Host;
 use atelier_properties::Properties;
 use atelier_ui::Theme;
-use atelier_viewport::{Graphics, Viewport};
+use atelier_viewport::Viewport;
 use egui::{Color32, CornerRadius, LayerId, Margin, Rect, Stroke, Ui, WidgetText};
 use egui_dock::{DockArea, DockState, NodeIndex, Style, TabInteractionStyle, TabViewer};
 
@@ -45,10 +45,9 @@ struct TabButton {
 }
 
 struct PanelViewer<'a> {
-    document: &'a mut Document,
+    host: &'a mut Host<'a>,
     panels: &'a mut Panels,
     tabs: Vec<TabButton>,
-    graphics: &'a Graphics,
 }
 
 impl TabViewer for PanelViewer<'_> {
@@ -60,9 +59,9 @@ impl TabViewer for PanelViewer<'_> {
 
     fn ui(&mut self, ui: &mut Ui, tab: &mut Self::Tab) {
         match *tab {
-            Panel::Explorer => self.panels.explorer.show(ui, self.document),
-            Panel::Properties => self.panels.properties.show(ui, self.document),
-            Panel::Viewport => self.panels.viewport.show(ui, self.document, self.graphics),
+            Panel::Explorer => self.panels.explorer.show(ui, self.host),
+            Panel::Properties => self.panels.properties.show(ui, self.host),
+            Panel::Viewport => self.panels.viewport.show(ui, self.host),
             _ => {
                 ui.label("WIP");
             }
@@ -133,21 +132,14 @@ impl Layout {
         s
     }
 
-    pub fn show(
-        &mut self,
-        ui: &mut Ui,
-        document: &mut Document,
-        panels: &mut Panels,
-        graphics: &Graphics,
-    ) {
+    pub fn show<'a>(&mut self, ui: &'a mut Ui, host: &'a mut Host<'a>, panels: &'a mut Panels) {
         let theme = Theme::of(ui);
         let style = Self::style(&theme, ui.style());
 
         let mut viewer = PanelViewer {
-            document,
+            host,
             panels,
             tabs: Vec::new(),
-            graphics,
         };
 
         DockArea::new(&mut self.dock)

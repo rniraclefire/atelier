@@ -1,15 +1,13 @@
 mod deltas;
 mod freecam;
-mod graphics;
 mod thread;
 
 use std::time::Instant;
 
-use atelier_document::Document;
+use atelier_host::Host;
 use eframe::egui_wgpu;
 use egui::*;
 
-pub use graphics::Graphics;
 use r_object::scene::typed_delta::TypedDeltaFrame;
 
 use crate::{
@@ -28,7 +26,13 @@ pub struct Viewport {
 }
 
 impl Viewport {
-    pub fn show(&mut self, ui: &mut Ui, document: &mut Document, graphics: &Graphics) {
+    pub fn show(
+        &mut self,
+        ui: &mut Ui,
+        Host {
+            document, graphics, ..
+        }: &mut Host,
+    ) {
         let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
         if rect.width() < 1.0 || rect.height() < 1.0 {
             return;

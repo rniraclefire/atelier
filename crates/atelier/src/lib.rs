@@ -1,9 +1,9 @@
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::Result;
-use atelier_shell::Editor;
+use atelier_editor::Editor;
+use atelier_graphics::Graphics;
 use atelier_ui::{ClassIcons, Theme};
-use atelier_viewport::Graphics;
 use eframe::{
     App, CreationContext, Frame, NativeOptions,
     egui::Context,

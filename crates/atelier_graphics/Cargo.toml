@@ -1,0 +1,14 @@
+[package]
+name = "atelier_graphics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+eframe.workspace = true
+r-object.workspace = true
+
+[lints]
+workspace = true

@@ -1,5 +1,5 @@
 [package]
-name = "atelier_shell"
+name = "atelier_editor"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,11 +9,12 @@ license.workspace = true
 anyhow.workspace = true
 atelier_document.workspace = true
 atelier_explorer.workspace = true
+atelier_graphics.workspace = true
+atelier_host.workspace = true
 atelier_output.workspace = true
 atelier_properties.workspace = true
 atelier_ui.workspace = true
 atelier_viewport.workspace = true
-atelier_workspace.workspace = true
 egui.workspace = true
 egui_dock.workspace = true
 

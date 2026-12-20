@@ -4,6 +4,7 @@ mod insert;
 mod tree;
 
 use atelier_document::Document;
+use atelier_host::Host;
 use atelier_ui::{TextField, Toolbar};
 use egui::*;
 use egui_ltreeview::TreeViewState;
@@ -20,7 +21,7 @@ pub struct Explorer {
 }
 
 impl Explorer {
-    pub fn show(&mut self, ui: &mut Ui, document: &mut Document) {
+    pub fn show(&mut self, ui: &mut Ui, Host { document, .. }: &mut Host) {
         ui.spacing_mut().item_spacing.y = 0.0;
         let searched = Toolbar::show(ui, |ui| {
             ui.add(
