@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use atelier_document::{Document, Edit, Place};
+use atelier_document::{Document, Edit};
 use atelier_ui::{Button, ButtonStyle, Theme};
 use egui::*;
 use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
@@ -55,9 +55,6 @@ impl<'a> Tree<'a> {
         }
     }
 
-    /// If something outside the tree changed the selection (insert, undo,
-    /// viewport), show it here and expand its parents. When the tree made
-    /// the change itself the two already match, so this does nothing.
     fn sync_selection(&self, state: &mut TreeViewState<InstanceId>) {
         let selected = self.document.selection().ids();
         if state.selected().as_slice() == selected {
@@ -66,8 +63,6 @@ impl<'a> Tree<'a> {
 
         state.set_selected(selected.to_vec());
 
-        // egui_ltreeview 0.6.1's expand_parents_of is an unimplemented stub,
-        // so walk the parents ourselves.
         let place = self.document.place();
         for &id in selected {
             let mut parent = place.parent(id);
