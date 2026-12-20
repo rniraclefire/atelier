@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use atelier_document::REFLECTION;
+use atelier_document::{Edit, REFLECTION};
 use atelier_session::Session;
-use atelier_ui::{SplitRow, Theme};
+use atelier_ui::SplitRow;
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeViewBuilder};
 use r_engine::{InstanceId, Value, reflection::PropertyInfo};
@@ -10,6 +10,7 @@ use r_engine::{InstanceId, Value, reflection::PropertyInfo};
 use crate::{
     Node,
     model::{Merge, Shared},
+    value_editor::ValueEditor,
 };
 
 pub struct PropertyView {
@@ -59,18 +60,45 @@ impl PropertyView {
         Self { categories }
     }
 
-    pub fn build(self, builder: &mut TreeViewBuilder<Node>) {
-        for (category, properties) in &self.categories {
+    pub fn build(
+        mut self,
+        builder: &mut TreeViewBuilder<Node>,
+        session: &mut Session,
+        ctx: &Context,
+    ) {
+        for (category, rows) in &mut self.categories {
             builder.dir(Node::Category(category.to_owned()), category);
 
-            for (name, row) in properties {
-                builder.node(
-                    NodeBuilder::leaf(Node::Property(name.to_owned()))
-                        .context_menu(|ui| row.show_context_menu(ui))
-                        .label_ui(|ui| {
-                            ui.add(row);
-                        }),
-                );
+            for (name, row) in rows.iter_mut() {
+                let info = row.info;
+                let height = SplitRow::new(info.name).cached_height(ctx);
+                let mut changed = false;
+
+                let mut node = NodeBuilder::leaf(Node::Property(name.to_owned()))
+                    .context_menu(move |ui| PropertyRow::show_context_menu(info, ui))
+                    .label_ui(|ui| changed = ui.add(&mut *row).changed());
+
+                if let Some(height) = height {
+                    node = node.height(height);
+                }
+
+                builder.node(node);
+
+                if changed {
+                    let value = row.value.first();
+                    let edits = session
+                        .document
+                        .selection()
+                        .iter()
+                        .map(|&id| Edit::SetProperty {
+                            instance_id: id,
+                            name_id: info.name,
+                            value: value.clone(),
+                        })
+                        .collect();
+
+                    session.document.push(Edit::Batch(edits));
+                }
             }
 
             builder.close_dir();
@@ -84,11 +112,9 @@ pub struct PropertyRow {
 }
 
 impl PropertyRow {
-    pub fn show_context_menu(&self, ui: &mut Ui) {
-        Theme::style_menu(ui);
-
-        let owner = REFLECTION.class(self.info.owner);
-        let name = REFLECTION.name(self.info.name);
+    pub fn show_context_menu(info: &PropertyInfo, ui: &mut Ui) {
+        let owner = REFLECTION.class(info.owner);
+        let name = REFLECTION.name(info.name);
 
         if ui.button("Open Creator Hub").clicked() {
             let url = format!(
@@ -108,20 +134,29 @@ impl PropertyRow {
     }
 }
 
-impl Widget for &PropertyRow {
+impl Widget for &mut PropertyRow {
     fn ui(self, ui: &mut Ui) -> Response {
-        let name = REFLECTION.name(self.info.name);
-        SplitRow::new(self.info.name)
+        let info = self.info;
+        let mixed = self.value.mixed();
+        let name = REFLECTION.name(info.name);
+        let id = ui.make_persistent_id(self.info.name);
+
+        SplitRow::new(info.name)
             .show(ui, |name_ui, value_ui| {
-                if self.info.read_only {
+                if info.read_only {
                     name_ui.disable();
                     value_ui.disable();
                 }
 
                 name_ui.add(Label::new(name).truncate());
 
-                value_ui.weak(format!("{:?}", self.value));
+                value_ui.add(ValueEditor {
+                    id,
+                    value: &mut self.value.values[0],
+                    info,
+                    mixed,
+                })
             })
-            .response
+            .inner
     }
 }

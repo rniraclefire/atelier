@@ -2,12 +2,13 @@ mod attributes;
 mod model;
 mod properties;
 mod tags;
+mod value_editor;
 
 use atelier_document::Edit;
 use atelier_session::Session;
 use egui::*;
 use egui_ltreeview::{TreeView, TreeViewState};
-use r_engine::{Str, Value};
+use r_engine::Str;
 
 use crate::{
     attributes::{AttributeCreator, AttributeView},
@@ -34,16 +35,18 @@ pub struct Properties {
 
 impl Properties {
     pub fn show(&mut self, ui: &mut Ui, session: &mut Session) {
-        let selection = session.document.selection();
+        let selection = &session.document.selection().to_vec();
         let property_view = PropertyView::new(session, selection);
         let attribute_view = AttributeView::new(session, selection);
 
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            self.tree_state.set_selected(vec![]);
+            let ctx = ui.ctx().clone();
             TreeView::new(ui.make_persistent_id("properties"))
                 .allow_drag_and_drop(false)
                 .allow_multi_selection(false)
                 .show_state(ui, &mut self.tree_state, |builder| {
-                    property_view.build(builder);
+                    property_view.build(builder, session, &ctx);
                     attribute_view.build(builder, &mut self.attribute_creator);
                 });
         });

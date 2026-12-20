@@ -3,7 +3,7 @@ use std::cell::Ref;
 use anyhow::Result;
 use r_engine::{Dom, InstanceId, Reflection, instance, record::Recorder};
 
-use crate::{Edit, Place, Selection};
+use crate::{Edit, Place, REFLECTION, Selection};
 
 pub struct Document {
     place: Place,
@@ -34,8 +34,9 @@ impl Document {
         self.place.dom()
     }
 
+    #[deprecated = "use the REFLECTION static instead"]
     pub fn reflection(&self) -> &Reflection {
-        &self.place.reflection()
+        &REFLECTION
     }
 
     pub fn recorder(&self) -> &Recorder {

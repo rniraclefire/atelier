@@ -2,7 +2,6 @@ mod anchored_popup;
 mod button;
 mod class_icons;
 mod color;
-pub mod editors;
 mod palette;
 mod search;
 mod split_row;

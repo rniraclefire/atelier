@@ -7,6 +7,8 @@ use std::{
 use anyhow::{Error, Result, anyhow};
 use r_engine::{project::load_snapshot, record::Recorder, reflection::ClassInfo, *};
 
+use crate::REFLECTION;
+
 pub struct Place {
     emulator: Emulator,
     pub recorder: Recorder,
@@ -32,8 +34,9 @@ impl Place {
         self.emulator.engine.clone()
     }
 
+    #[deprecated = "use the REFLECTION static instead"]
     pub fn reflection(&self) -> &Reflection {
-        &self.engine().reflection
+        &REFLECTION
     }
 
     pub fn state(&self) -> Ref<'_, State> {
@@ -68,7 +71,7 @@ impl Place {
     }
 
     pub fn class_of(&self, id: InstanceId) -> &ClassInfo {
-        &self.reflection().class(self.class_id(id))
+        REFLECTION.class(self.class_id(id))
     }
 
     pub fn get(&self, id: InstanceId, name: NameId) -> Option<Value> {
@@ -108,7 +111,7 @@ impl Place {
             None => {
                 instance::raw_set(
                     &mut self.state_mut(),
-                    self.reflection(),
+                    &REFLECTION,
                     &self.hooks(),
                     id,
                     name,
@@ -128,17 +131,17 @@ impl Place {
         let mut state = self.state_mut();
         let hooks = self.hooks();
         for &id in ids {
-            instance::set_parent(&mut state, self.reflection(), &hooks, id, parent)
+            instance::set_parent(&mut state, &REFLECTION, &hooks, id, parent)
                 .map_err(|error| anyhow::anyhow!("couldn't set parent of {id:?}: {error:?}"))?;
         }
         Ok(())
     }
 
     pub fn insert(&self, parent: InstanceId, class: ClassId) -> Result<InstanceId> {
-        let name = &self.reflection().class(class).name;
+        let name = &REFLECTION.class(class).name;
         instance::new_instance(
             &mut self.state_mut(),
-            self.reflection(),
+            &REFLECTION,
             &self.hooks(),
             name,
             Some(parent),
@@ -151,7 +154,7 @@ impl Place {
         let Some(instance) = dom.get(id) else {
             return false;
         };
-        let class = self.reflection().class(instance.class);
+        let class = REFLECTION.class(instance.class);
         !class.service
             && class.parent_lock != reflection::ParentLock::Class
             && !instance.has(dom::flags::PARENT_LOCKED)
@@ -166,7 +169,7 @@ impl Place {
     }
 
     pub fn is_a(&self, id: InstanceId, class: &str) -> bool {
-        self.reflection().is_a(self.class_id(id), class)
+        REFLECTION.is_a(self.class_id(id), class)
     }
 
     pub fn exists(&self, id: InstanceId) -> bool {
