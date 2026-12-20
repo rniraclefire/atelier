@@ -67,7 +67,7 @@ impl Place {
         self.dom().class_of(id)
     }
 
-    pub fn class(&self, id: InstanceId) -> &ClassInfo {
+    pub fn class_of(&self, id: InstanceId) -> &ClassInfo {
         &self.reflection().class(self.class_id(id))
     }
 

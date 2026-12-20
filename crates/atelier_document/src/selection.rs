@@ -1,3 +1,5 @@
+use std::ops::Deref;
+
 use r_engine::InstanceId;
 
 #[derive(Debug, Clone, Default)]
@@ -22,5 +24,22 @@ impl Selection {
 
     pub(crate) fn replace(&mut self, ids: Vec<InstanceId>) -> Vec<InstanceId> {
         std::mem::replace(&mut self.0, ids)
+    }
+}
+
+impl Deref for Selection {
+    type Target = [InstanceId];
+
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+impl<'a> IntoIterator for &'a Selection {
+    type Item = &'a InstanceId;
+    type IntoIter = std::slice::Iter<'a, InstanceId>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.0.iter()
     }
 }

@@ -1,78 +1,61 @@
-mod actions;
-mod context_menu;
-mod node;
-mod tree;
-mod value;
+mod attributes;
+mod model;
+mod properties;
+mod tags;
 
+use atelier_document::Edit;
 use atelier_session::Session;
-use atelier_ui::{Search, TextField, Theme, Toolbar};
 use egui::*;
 use egui_ltreeview::{TreeView, TreeViewState};
+use r_engine::{Str, Value};
 
-pub use crate::node::Node;
-use crate::{context_menu::ContextMenu, tree::Tree};
+use crate::{
+    attributes::{AttributeCreator, AttributeView},
+    properties::PropertyView,
+};
+
+#[derive(Hash, PartialEq, Eq, Clone, Debug)]
+pub enum Node {
+    Category(String),
+    Property(String),
+
+    Attributes,
+    Attribute(String),
+
+    Tags,
+    Tag(String),
+}
 
 #[derive(Default)]
 pub struct Properties {
     tree_state: TreeViewState<Node>,
-    filtered_state: TreeViewState<Node>,
-    search: String,
+    attribute_creator: AttributeCreator,
 }
 
 impl Properties {
-    pub fn show(&mut self, ui: &mut Ui, Session { document, .. }: &mut Session) {
-        let &[id] = document.selection().ids().iter().as_slice() else {
-            ui.centered_and_justified(|ui| {
-                ui.weak(if document.selection().is_empty() {
-                    "Nothing selected"
-                } else {
-                    "Multiple selected"
-                })
-            });
-            return;
-        };
+    pub fn show(&mut self, ui: &mut Ui, session: &mut Session) {
+        let selection = session.document.selection();
+        let property_view = PropertyView::new(session, selection);
+        let attribute_view = AttributeView::new(session, selection);
 
-        ui.spacing_mut().item_spacing.y = 0.0;
-        let searched = Toolbar::show(ui, |ui| {
-            ui.add(
-                TextField::new(&mut self.search)
-                    .hint("Search properties")
-                    .min_width(ui.available_width()),
-            )
-            .changed()
-        })
-        .inner;
-
-        if searched {
-            self.filtered_state = TreeViewState::default();
-        }
-
-        let tree = Tree::new(
-            ui.ctx().clone(),
-            document.place(),
-            id,
-            Search::new(&self.search),
-        );
-
-        let (tree_id, state) = if tree.is_filtered() {
-            ("properties_filtered", &mut self.filtered_state)
-        } else {
-            ("properties", &mut self.tree_state)
-        };
-
-        let mut context_menu = ContextMenu::default();
-        ScrollArea::vertical().show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = Theme::of(ui).spacing;
-            TreeView::new(ui.make_persistent_id(tree_id))
+        ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            TreeView::new(ui.make_persistent_id("properties"))
                 .allow_drag_and_drop(false)
-                .fallback_context_menu(|ui, selected| context_menu.show(ui, selected))
-                .show_state(ui, state, |builder| tree.build(builder));
+                .allow_multi_selection(false)
+                .show_state(ui, &mut self.tree_state, |builder| {
+                    property_view.build(builder);
+                    attribute_view.build(builder, &mut self.attribute_creator);
+                });
         });
 
-        for edit in tree.into_edits() {
-            document.push(edit);
+        if std::mem::take(&mut self.attribute_creator.submitted) {
+            let name = std::mem::take(&mut self.attribute_creator.name);
+            let edits = selection.iter().map(|id| Edit::SetAttribute {
+                id: *id,
+                name: Str::new(name.as_bytes()),
+                value: Value::Bool(false),
+            });
+            session.document.push(Edit::Batch(edits.collect()));
         }
-
-        context_menu.apply(ui.ctx(), document, id);
     }
 }

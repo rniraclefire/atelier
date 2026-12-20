@@ -115,7 +115,7 @@ impl<'a> Tree<'a> {
 
     fn show_label(&self, ui: &mut Ui, id: InstanceId) {
         let place = self.document.place();
-        class_icon(ui, place.reflection(), &place.class(id).name);
+        class_icon(ui, place.reflection(), &place.class_of(id).name);
         ui.label(place.name(id));
 
         let popup_id = Id::new(("explorer_insert", id));
