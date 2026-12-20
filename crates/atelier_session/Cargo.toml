@@ -9,6 +9,7 @@ license.workspace = true
 atelier_document.workspace = true
 atelier_graphics.workspace = true
 linkme.workspace = true
+r-engine.workspace = true
 
 [lints]
 workspace = true

@@ -344,6 +344,7 @@ dependencies = [
  "atelier_document",
  "atelier_graphics",
  "linkme",
+ "r-engine",
 ]
 
 [[package]]

@@ -1,19 +1,21 @@
 pub mod actions;
+pub mod instance_picker;
+pub mod requests;
 
 use std::collections::HashSet;
 
 use atelier_document::Document;
 use atelier_graphics::Graphics;
 
-use crate::actions::Action;
-
-pub struct PickTarget {}
+use crate::{instance_picker::InstancePicker, requests::Request};
 
 pub struct Session {
     pub document: Document,
     pub graphics: Graphics,
-    pub actions_fired: HashSet<&'static str>,
-    pub pick_target: Option<PickTarget>,
+
+    actions_fired: HashSet<&'static str>,
+    requests: Vec<Request>,
+    instance_picker: Option<InstancePicker>,
 }
 
 impl Session {
@@ -22,20 +24,14 @@ impl Session {
             document,
             graphics,
             actions_fired: Default::default(),
-            pick_target: Default::default(),
+            requests: Default::default(),
+            instance_picker: Default::default(),
         }
-    }
-
-    pub fn fire_action(&mut self, action: &Action) {
-        self.actions_fired.insert(action.id);
-    }
-
-    pub fn is_action_fired(&self, action: &Action) -> bool {
-        self.actions_fired.contains(action.id)
     }
 
     pub fn flush(&mut self) {
         self.document.flush();
         self.actions_fired.clear();
+        self.requests.clear();
     }
 }
