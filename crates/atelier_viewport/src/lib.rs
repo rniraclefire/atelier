@@ -26,20 +26,14 @@ pub struct Viewport {
 }
 
 impl Viewport {
-    pub fn show(
-        &mut self,
-        ui: &mut Ui,
-        Session {
-            document, graphics, ..
-        }: &mut Session,
-    ) {
+    pub fn show(&mut self, ui: &mut Ui, session: &mut Session) {
         let (rect, response) = ui.allocate_exact_size(ui.available_size(), Sense::click_and_drag());
         if rect.width() < 1.0 || rect.height() < 1.0 {
             return;
         }
 
         let thread = self.thread.get_or_insert_with(|| {
-            RenderThread::spawn(graphics.renderer.clone(), ui.ctx().clone())
+            RenderThread::spawn(session.graphics.renderer.clone(), ui.ctx().clone())
         });
 
         let now = Instant::now();
@@ -49,12 +43,13 @@ impl Viewport {
             .min(0.1);
         self.last = Some(now);
 
-        document.place().state_mut().sched.now += dt;
-        document
+        session.document.place().state_mut().sched.now += dt;
+        session
+            .document
             .recorder()
-            .sample(&document.place().engine_rc(), self.frame);
+            .sample(&session.document.place().engine_rc(), self.frame);
         self.frame += 1;
-        if let Some(delta) = document.recorder().take_typed() {
+        if let Some(delta) = session.document.recorder().take_typed() {
             let mut frame = TypedDeltaFrame::default();
             convert_typed_delta_into(delta, &mut frame);
             thread.send(RenderJob::Delta(frame));
@@ -68,10 +63,10 @@ impl Viewport {
 
         let camera = self
             .camera
-            .get_or_insert_with(|| Freecam::from_place(document.place()));
+            .get_or_insert_with(|| Freecam::from_place(session.document.place()));
         let moved = camera.update(ui, &response);
         if moved {
-            camera.write_to(document.place());
+            camera.write_to(session.document.place());
         }
         if moved || thread.size != Some(size) {
             thread.size = Some(size);
@@ -80,7 +75,7 @@ impl Viewport {
 
         if let Some(result) = thread.frames.try_iter().last() {
             match result {
-                Ok(texture) => self.present(texture, &graphics.render_state),
+                Ok(texture) => self.present(texture, &session.graphics.render_state),
                 Err(error) => log::error!("viewport: {error:#}"),
             }
         }

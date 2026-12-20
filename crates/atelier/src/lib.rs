@@ -18,7 +18,6 @@ pub enum Screen {
 
 pub struct Atelier {
     screen: Screen,
-    graphics: Graphics,
 }
 
 impl Atelier {
@@ -42,7 +41,6 @@ impl Atelier {
                 Editor::open(&PathBuf::from(Atelier::TESTBED), graphics.clone())
                     .expect("ur stupid"),
             )),
-            graphics,
         })
     }
 
@@ -66,10 +64,7 @@ impl App for Atelier {
     fn update(&mut self, ctx: &Context, _: &mut Frame) {
         match &mut self.screen {
             Screen::Home => todo!(),
-            Screen::Editor(editor) => {
-                editor.show(ctx);
-                editor.host.document.flush();
-            }
+            Screen::Editor(editor) => editor.show(ctx),
         }
     }
 }

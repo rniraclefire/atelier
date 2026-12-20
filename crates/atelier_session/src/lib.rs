@@ -26,11 +26,16 @@ impl Session {
         }
     }
 
-    pub fn fire_action(&mut self, action: Action) {
+    pub fn fire_action(&mut self, action: &Action) {
         self.actions_fired.insert(action.id);
     }
 
-    pub fn is_action_fired(&self, action: Action) -> bool {
+    pub fn is_action_fired(&self, action: &Action) -> bool {
         self.actions_fired.contains(action.id)
+    }
+
+    pub fn flush(&mut self) {
+        self.document.flush();
+        self.actions_fired.clear();
     }
 }

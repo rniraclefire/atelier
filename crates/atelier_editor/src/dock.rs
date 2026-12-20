@@ -1,10 +1,13 @@
+mod style;
+
 use atelier_explorer::Explorer;
 use atelier_properties::Properties;
 use atelier_session::Session;
 use atelier_ui::Theme;
 use atelier_viewport::Viewport;
-use egui::{Color32, CornerRadius, LayerId, Margin, Rect, Stroke, Ui, WidgetText};
-use egui_dock::{DockArea, DockState, NodeIndex, Style, TabInteractionStyle, TabViewer};
+use egui::{Ui, WidgetText};
+use egui_dock::{DockArea, DockState, NodeIndex, TabViewer};
+use style::TabButton;
 
 pub enum Panel {
     Explorer,
@@ -39,13 +42,8 @@ pub struct Panels {
     viewport: Viewport,
 }
 
-struct TabButton {
-    layer: LayerId,
-    rect: Rect,
-}
-
 struct PanelViewer<'a> {
-    host: &'a mut Session,
+    session: &'a mut Session,
     panels: &'a mut Panels,
     tabs: Vec<TabButton>,
 }
@@ -59,9 +57,9 @@ impl TabViewer for PanelViewer<'_> {
 
     fn ui(&mut self, ui: &mut Ui, tab: &mut Self::Tab) {
         match *tab {
-            Panel::Explorer => self.panels.explorer.show(ui, self.host),
-            Panel::Properties => self.panels.properties.show(ui, self.host),
-            Panel::Viewport => self.panels.viewport.show(ui, self.host),
+            Panel::Explorer => self.panels.explorer.show(ui, self.session),
+            Panel::Properties => self.panels.properties.show(ui, self.session),
+            Panel::Viewport => self.panels.viewport.show(ui, self.session),
             _ => {
                 ui.label("WIP");
             }
@@ -85,59 +83,12 @@ impl Layout {
     const PROPERTIES_SHARE: f32 = 0.5;
     const OUTPUT_SHARE: f32 = 0.25;
 
-    pub fn style(theme: &Theme, egui_style: &egui::Style) -> Style {
-        let c = &theme.palette;
-        let mut s = Style::from_egui(egui_style);
-
-        s.dock_area_padding = None;
-        s.main_surface_border_stroke = Stroke::NONE;
-        s.main_surface_border_rounding = CornerRadius::ZERO;
-
-        s.separator.width = theme.stroke_width;
-        s.separator.color_idle = c.divider;
-        s.separator.color_hovered = c.accent;
-        s.separator.color_dragged = c.accent;
-
-        s.tab_bar.bg_fill = c.sunken;
-        s.tab_bar.height = theme.row_height;
-        s.tab_bar.corner_radius = CornerRadius::ZERO;
-        s.tab_bar.hline_color = c.divider;
-
-        s.tab.spacing = 0.0;
-        s.tab.tab_body.stroke = Stroke::NONE;
-        s.tab.tab_body.corner_radius = CornerRadius::ZERO;
-        s.tab.tab_body.bg_fill = c.background;
-        s.tab.tab_body.inner_margin = Margin::ZERO;
-        s.tab.hline_below_active_tab_name = false;
-
-        s.buttons.close_tab_color = c.weak_text;
-        s.buttons.close_tab_active_color = c.text;
-        s.buttons.close_tab_bg_fill = c.control;
-
-        let tab = |bg_fill, text_color| TabInteractionStyle {
-            outline_color: Color32::TRANSPARENT,
-            corner_radius: CornerRadius::ZERO,
-            bg_fill,
-            text_color,
-        };
-
-        s.tab.active = tab(c.background, c.text);
-        s.tab.focused = tab(c.background, c.text);
-        s.tab.inactive = tab(c.sunken, c.weak_text);
-        s.tab.hovered = tab(c.hovered(c.sunken), c.text);
-        s.tab.active_with_kb_focus = s.tab.active.clone();
-        s.tab.focused_with_kb_focus = s.tab.focused.clone();
-        s.tab.inactive_with_kb_focus = s.tab.hovered.clone();
-
-        s
-    }
-
-    pub fn show(&mut self, ui: &mut Ui, host: &mut Session, panels: &mut Panels) {
+    pub fn show(&mut self, ui: &mut Ui, session: &mut Session, panels: &mut Panels) {
         let theme = Theme::of(ui);
         let style = Self::style(&theme, ui.style());
 
         let mut viewer = PanelViewer {
-            host,
+            session,
             panels,
             tabs: Vec::new(),
         };
@@ -149,20 +100,7 @@ impl Layout {
             .show_add_buttons(false)
             .show_inside(ui, &mut viewer);
 
-        let ctx = ui.ctx();
-        let c = &theme.palette;
-        let px = ctx.pixels_per_point().recip() * theme.stroke_width;
-
-        for button in &viewer.tabs {
-            let painter = ctx.layer_painter(button.layer);
-            let r = button.rect;
-
-            painter.vline(
-                r.right() - px,
-                r.top()..=r.bottom() - px,
-                Stroke::new(px, c.divider),
-            );
-        }
+        Self::paint_tab_dividers(ui.ctx(), &theme, &viewer.tabs);
     }
 }
 

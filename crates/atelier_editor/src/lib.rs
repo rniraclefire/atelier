@@ -12,7 +12,7 @@ use egui::*;
 use crate::dock::{Layout, Panels};
 
 pub struct Editor {
-    pub host: Session,
+    pub session: Session,
     pub panels: Panels,
     pub layout: Layout,
 }
@@ -23,7 +23,7 @@ impl Editor {
         let host = Session::new(document, graphics);
 
         Ok(Self {
-            host,
+            session: host,
             panels: Default::default(),
             layout: Default::default(),
         })
@@ -48,7 +48,9 @@ impl Editor {
         CentralPanel::default()
             .frame(frame.inner_margin(Margin::ZERO).outer_margin(Margin::ZERO))
             .show(&ctx, |ui| {
-                self.layout.show(ui, &mut self.host, &mut self.panels);
+                self.layout.show(ui, &mut self.session, &mut self.panels);
             });
+
+        self.session.flush();
     }
 }
