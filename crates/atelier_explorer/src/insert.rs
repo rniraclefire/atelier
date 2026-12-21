@@ -9,11 +9,7 @@ use crate::icons::class_image;
 static CLASSES: LazyLock<Vec<ClassId>> = LazyLock::new(|| {
     Reflection::shared()
         .map(|reflection| {
-            reflection
-                .all_classes()
-                .filter(|class| class.creatable)
-                .map(|class| class.id)
-                .collect()
+            reflection.all_classes().filter(|class| class.creatable).map(|class| class.id).collect()
         })
         .unwrap_or_default()
 });
@@ -69,11 +65,7 @@ impl Insert {
 
         let mut scored: Vec<(ClassId, u32)> = CLASSES
             .iter()
-            .filter_map(|&id| {
-                search
-                    .score(&reflection.class(id).name)
-                    .map(|score| (id, score))
-            })
+            .filter_map(|&id| search.score(&reflection.class(id).name).map(|score| (id, score)))
             .collect();
         scored.sort_by_key(|&(_, score)| Reverse(score));
         scored.into_iter().map(|(id, _)| id).collect()

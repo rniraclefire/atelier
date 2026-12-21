@@ -39,25 +39,17 @@ pub(super) struct ClassIconPack {
 impl ClassIconPack {
     pub fn built_in() -> Option<Self> {
         let index = BUILT_IN.get_file(INDEX)?.contents_utf8()?;
-        Some(Self {
-            root: PackRoot::BuiltIn,
-            folders: Self::parse(index)?,
-        })
+        Some(Self { root: PackRoot::BuiltIn, folders: Self::parse(index)? })
     }
 
     pub fn load(dir: &Path) -> Option<Self> {
         let root = Self::find_root(dir)?;
         let index = fs::read_to_string(root.join(INDEX)).ok()?;
-        Some(Self {
-            folders: Self::parse(&index)?,
-            root: PackRoot::Folder(root),
-        })
+        Some(Self { folders: Self::parse(&index)?, root: PackRoot::Folder(root) })
     }
 
     pub fn find(&self, class: &str, target: f32) -> Option<ImageSource<'static>> {
-        self.candidates(class, target)
-            .into_iter()
-            .find_map(|path| self.open(&path))
+        self.candidates(class, target).into_iter().find_map(|path| self.open(&path))
     }
 
     fn find_root(dir: &Path) -> Option<PathBuf> {
@@ -80,14 +72,9 @@ impl ClassIconPack {
                 .filter_map(|(name, properties)| {
                     let path = name.filter(|name| *name != "Icon Theme")?;
                     let size: f32 = properties.get("Size")?.parse().ok()?;
-                    let scale: f32 = properties
-                        .get("scale")
-                        .and_then(|scale| scale.parse().ok())
-                        .unwrap_or(1.0);
-                    Some(ClassIconFolder {
-                        path: path.to_owned(),
-                        pixels: size * scale,
-                    })
+                    let scale: f32 =
+                        properties.get("scale").and_then(|scale| scale.parse().ok()).unwrap_or(1.0);
+                    Some(ClassIconFolder { path: path.to_owned(), pixels: size * scale })
                 })
                 .collect(),
         )
@@ -100,10 +87,7 @@ impl ClassIconPack {
                 .cmp(&b.too_small(target))
                 .then_with(|| a.distance(target).total_cmp(&b.distance(target)))
         });
-        folders
-            .into_iter()
-            .map(|folder| format!("{}/{class}.png", folder.path))
-            .collect()
+        folders.into_iter().map(|folder| format!("{}/{class}.png", folder.path)).collect()
     }
 
     fn open(&self, path: &str) -> Option<ImageSource<'static>> {

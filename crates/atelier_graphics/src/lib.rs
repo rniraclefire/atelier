@@ -26,9 +26,6 @@ impl Graphics {
 
         let renderer = Renderer::new(gpu, Assets::new(assets))?;
 
-        Ok(Self {
-            renderer: Arc::new(renderer),
-            render_state,
-        })
+        Ok(Self { renderer: Arc::new(renderer), render_state })
     }
 }

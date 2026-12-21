@@ -12,10 +12,7 @@ pub struct SplitRow {
 
 impl SplitRow {
     pub fn new(id_salt: impl Hash) -> Self {
-        Self {
-            id: Id::new(id_salt),
-            split: 0.4,
-        }
+        Self { id: Id::new(id_salt), split: 0.4 }
     }
 
     pub fn split(mut self, split: f32) -> Self {
@@ -37,23 +34,16 @@ impl SplitRow {
         add_contents: impl FnOnce(&mut Ui, &mut Ui) -> R,
     ) -> InnerResponse<R> {
         let Theme { spacing, .. } = Theme::of(ui);
-        let height = self
-            .cached_height(ui.ctx())
-            .unwrap_or(ui.spacing().interact_size.y);
+        let height = self.cached_height(ui.ctx()).unwrap_or(ui.spacing().interact_size.y);
         let available = ui.available_rect_before_wrap();
-        let content_rect = Rect::from_min_size(
-            available.left_top(),
-            vec2(available.width() - spacing, height),
-        );
+        let content_rect =
+            Rect::from_min_size(available.left_top(), vec2(available.width() - spacing, height));
 
         let split = content_rect.left() + content_rect.width() * self.split - spacing;
 
         let mut name_ui = ui.new_child(
             UiBuilder::new()
-                .max_rect(Rect::from_min_max(
-                    content_rect.min,
-                    pos2(split, content_rect.bottom()),
-                ))
+                .max_rect(Rect::from_min_max(content_rect.min, pos2(split, content_rect.bottom())))
                 .layout(Layout::left_to_right(Align::Center)),
         );
 

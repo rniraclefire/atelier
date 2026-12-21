@@ -1,16 +1,17 @@
 use std::{collections::BTreeMap, rc::Rc};
 
-use atelier_document::REFLECTION;
+use atelier_document::{Edit, REFLECTION};
 use atelier_session::Session;
 use atelier_ui::{AnchoredPopup, Button, SplitRow, Theme};
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeViewBuilder};
-use r_engine::{InstanceId, Str, Value, value::FontValue};
+use r_engine::{InstanceId, Str, Value, reflection::Limits, value::FontValue};
 use rbx_dom_weak::types::*;
 
 use crate::{
     Node,
     model::{Merge, Shared},
+    value_editor::ValueEditor,
 };
 
 pub struct AttributeView(pub BTreeMap<String, Shared<Value>>);
@@ -27,11 +28,31 @@ impl AttributeView {
         Self(merge.finish(selection.len()))
     }
 
-    pub fn build(self, builder: &mut TreeViewBuilder<Node>, creator: &mut AttributeCreator) {
+    pub fn build(
+        self,
+        builder: &mut TreeViewBuilder<Node>,
+        session: &mut Session,
+        creator: &mut AttributeCreator,
+    ) {
         builder.node(Self::build_header(creator));
 
-        for (name, shared) in self.0 {
-            builder.node(Self::build_row(name, shared));
+        for (name, shared) in &self.0 {
+            let mut changed = None;
+            builder.node(Self::build_row(name, shared, &mut changed));
+
+            if let Some(value) = changed {
+                let edits = session
+                    .document
+                    .selection()
+                    .iter()
+                    .map(|&id| Edit::SetAttribute {
+                        id,
+                        name: Str::new(name.as_bytes()),
+                        value: Value::clone(&value),
+                    })
+                    .collect();
+                session.document.push(Edit::Batch(edits));
+            }
         }
 
         builder.close_dir();
@@ -41,15 +62,32 @@ impl AttributeView {
         NodeBuilder::dir(Node::Attributes).label_ui(|ui| {
             ui.label("Attributes");
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.add_space(Theme::of(ui).spacing);
                 creator.show(ui);
             });
         })
     }
 
-    fn build_row(name: String, _shared: Shared<Value>) -> NodeBuilder<'static, Node> {
-        NodeBuilder::leaf(Node::Attribute(name.clone())).label_ui(move |ui| {
-            SplitRow::new(name.as_str()).show(ui, |name_ui, _shared_ui| {
-                name_ui.add(Label::new(&name).truncate());
+    fn build_row<'a>(
+        name: &'a str,
+        shared: &'a Shared<Value>,
+        changed: &'a mut Option<Value>,
+    ) -> NodeBuilder<'a, Node> {
+        NodeBuilder::leaf(Node::Attribute(name.to_owned())).label_ui(move |ui| {
+            SplitRow::new(name).show(ui, |name_ui, value_ui| {
+                name_ui.add(Label::new(name).truncate());
+
+                let mut value = shared.values[0].clone();
+                let response = ValueEditor {
+                    id: value_ui.make_persistent_id(name),
+                    limits: &Limits::None,
+                    mixed: shared.mixed(),
+                }
+                .show(value_ui, &mut value);
+
+                if response.changed() {
+                    *changed = Some(value);
+                }
             });
         })
     }
@@ -104,10 +142,7 @@ impl AttributeCreator {
 
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let valid = error.is_none() && !self.name.is_empty();
-                if ui
-                    .add_enabled(valid, Button::default().text("Create"))
-                    .clicked()
-                {
+                if ui.add_enabled(valid, Button::default().text("Create")).clicked() {
                     self.submitted = true;
                     ui.close();
                 }
@@ -122,6 +157,7 @@ impl AttributeCreator {
 
 #[derive(Default, Debug, Copy, Clone, PartialEq, Eq)]
 pub enum AttributeKind {
+    #[default]
     Boolean,
     BrickColor,
     CFrame,
@@ -132,7 +168,6 @@ pub enum AttributeKind {
     Number,
     NumberSequence,
     Rect,
-    #[default]
     String,
     UDim,
     UDim2,
@@ -161,17 +196,17 @@ impl AttributeKind {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Boolean => "boolean",
+            Self::Boolean => "Boolean",
             Self::BrickColor => "BrickColor",
             Self::CFrame => "CFrame",
             Self::Color3 => "Color3",
             Self::ColorSequence => "ColorSequence",
             Self::Font => "Font",
             Self::Instance => "Instance",
-            Self::Number => "number",
+            Self::Number => "Number",
             Self::NumberSequence => "NumberSequence",
             Self::Rect => "Rect",
-            Self::String => "string",
+            Self::String => "String",
             Self::UDim => "UDim",
             Self::UDim2 => "UDim2",
             Self::Vector2 => "Vector2",

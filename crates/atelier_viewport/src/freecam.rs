@@ -21,12 +21,7 @@ pub struct Freecam {
 
 impl Default for Freecam {
     fn default() -> Self {
-        Self {
-            position: Vec3::new(0.0, 10.0, 20.0),
-            yaw: 0.0,
-            pitch: -0.3,
-            fov: 70.0,
-        }
+        Self { position: Vec3::new(0.0, 10.0, 20.0), yaw: 0.0, pitch: -0.3, fov: 70.0 }
     }
 }
 
@@ -35,22 +30,18 @@ impl Freecam {
         let camera = place.world().camera;
         let reflection = place.reflection();
 
-        let cframe = reflection
-            .name_id("CFrame")
-            .and_then(|name| match place.get(camera, name) {
-                Some(r_engine::Value::Dom(value)) => match &*value {
-                    Variant::CFrame(cframe) => Some(*cframe),
-                    _ => None,
-                },
+        let cframe = reflection.name_id("CFrame").and_then(|name| match place.get(camera, name) {
+            Some(r_engine::Value::Dom(value)) => match &*value {
+                Variant::CFrame(cframe) => Some(*cframe),
+                _ => None,
+            },
+            _ => None,
+        });
+        let fov =
+            reflection.name_id("FieldOfView").and_then(|name| match place.get(camera, name) {
+                Some(r_engine::Value::Number(fov)) => Some(fov as f32),
                 _ => None,
             });
-        let fov =
-            reflection
-                .name_id("FieldOfView")
-                .and_then(|name| match place.get(camera, name) {
-                    Some(r_engine::Value::Number(fov)) => Some(fov as f32),
-                    _ => None,
-                });
 
         let mut freecam = cframe.map_or_else(Self::default, |cframe| Self::from_cframe(&cframe));
         if let Some(fov) = fov {
@@ -97,11 +88,7 @@ impl Freecam {
     fn rotation_rows(&self) -> [[f32; 3]; 3] {
         let (sy, cy) = self.yaw.sin_cos();
         let (sp, cp) = self.pitch.sin_cos();
-        [
-            [cy, sy * sp, sy * cp],
-            [0.0, cp, -sp],
-            [-sy, cy * sp, cy * cp],
-        ]
+        [[cy, sy * sp, sy * cp], [0.0, cp, -sp], [-sy, cy * sp, cy * cp]]
     }
 
     fn axes(&self) -> (Vec3, Vec3, Vec3) {

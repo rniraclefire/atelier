@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use egui::*;
 
 use crate::Palette;
@@ -63,8 +65,7 @@ impl Theme {
     }
 
     pub fn of_ctx(ctx: &Context) -> Self {
-        ctx.data(|data| data.get_temp::<Self>(Id::NULL))
-            .unwrap_or_default()
+        ctx.data(|data| data.get_temp::<Self>(Id::NULL)).unwrap_or_default()
     }
 
     pub fn install(&self, ctx: &Context) {
@@ -103,26 +104,18 @@ impl Theme {
     }
 
     pub fn frame(&self) -> Frame {
-        Frame::new()
-            .fill(self.palette.background)
-            .inner_margin(self.spacing)
+        Frame::new().fill(self.palette.background).inner_margin(self.spacing)
     }
 
     pub fn window_frame(&self) -> Frame {
-        self.frame()
-            .stroke(self.divider_stroke())
-            .corner_radius(self.radius)
+        self.frame().stroke(self.divider_stroke()).corner_radius(self.radius)
     }
 
     fn apply(&self, style: &mut Style) {
         style.interaction.selectable_labels = false;
         self.apply_spacing(&mut style.spacing);
 
-        style.visuals = if self.palette.dark {
-            Visuals::dark()
-        } else {
-            Visuals::light()
-        };
+        style.visuals = if self.palette.dark { Visuals::dark() } else { Visuals::light() };
         self.apply_visuals(&mut style.visuals);
     }
 
@@ -195,5 +188,27 @@ impl Theme {
 
     fn to_margin(value: f32) -> i8 {
         value.round() as i8
+    }
+
+    pub fn install_fonts(ctx: &Context) {
+        let mut fonts = FontDefinitions::default();
+
+        for (name, bytes, family) in [
+            (
+                "Katagami Sans",
+                &include_bytes!("../assets/fonts/KatagamiSans[wght].ttf")[..],
+                FontFamily::Proportional,
+            ),
+            (
+                "Katagami Mono",
+                &include_bytes!("../assets/fonts/KatagamiMono[wght].ttf")[..],
+                FontFamily::Monospace,
+            ),
+        ] {
+            fonts.font_data.insert(name.to_owned(), Arc::new(FontData::from_static(bytes)));
+            fonts.families.entry(family).or_default().insert(0, name.to_owned());
+        }
+
+        ctx.set_fonts(fonts);
     }
 }

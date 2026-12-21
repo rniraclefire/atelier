@@ -43,9 +43,7 @@ impl Explorer {
         };
 
         let tree = Tree::new(document, filter.as_ref(), &mut self.insert);
-        ScrollArea::both()
-            .auto_shrink(false)
-            .show(ui, |ui| tree.show(ui, state));
+        ScrollArea::both().auto_shrink(false).show(ui, |ui| tree.show(ui, state));
 
         for edit in tree.into_edits() {
             document.push(edit);

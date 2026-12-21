@@ -7,9 +7,9 @@ use std::{
 };
 
 use egui::*;
+use pack::ClassIconPack;
 
 use crate::Theme;
-use pack::ClassIconPack;
 
 const FALLBACK_CLASS: &str = "Object";
 
@@ -29,10 +29,7 @@ impl ClassIcons {
             .chain(ClassIconPack::built_in())
             .collect();
 
-        Self {
-            packs: packs.into(),
-            cache: Arc::default(),
-        }
+        Self { packs: packs.into(), cache: Arc::default() }
     }
 
     pub fn install(&self, ctx: &Context) {
@@ -40,9 +37,7 @@ impl ClassIcons {
     }
 
     pub fn of(ui: &Ui) -> Self {
-        ui.ctx()
-            .data(|data| data.get_temp::<Self>(Id::NULL))
-            .unwrap_or_default()
+        ui.ctx().data(|data| data.get_temp::<Self>(Id::NULL)).unwrap_or_default()
     }
 
     pub fn get<'a>(
@@ -52,10 +47,7 @@ impl ClassIcons {
         superclasses: impl IntoIterator<Item = &'a str>,
     ) -> Option<ImageSource<'static>> {
         let target = Theme::of(ui).icon_size * ui.ctx().pixels_per_point();
-        let mut cache = self
-            .cache
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut cache = self.cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         let by_class = cache.entry(target.to_bits()).or_default();
 
         if let Some(found) = by_class.get(class) {
@@ -64,11 +56,7 @@ impl ClassIcons {
 
         let found = self
             .find(class, target)
-            .or_else(|| {
-                superclasses
-                    .into_iter()
-                    .find_map(|name| self.find(name, target))
-            })
+            .or_else(|| superclasses.into_iter().find_map(|name| self.find(name, target)))
             .or_else(|| self.find(FALLBACK_CLASS, target));
 
         by_class.insert(class.to_owned(), found.clone());

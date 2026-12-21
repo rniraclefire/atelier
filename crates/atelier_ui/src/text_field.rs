@@ -10,11 +10,7 @@ pub struct TextField<'a> {
 
 impl<'a> TextField<'a> {
     pub fn new(text: &'a mut String) -> Self {
-        Self {
-            text,
-            hint: WidgetText::default(),
-            min_width: 0.0,
-        }
+        Self { text, hint: WidgetText::default(), min_width: 0.0 }
     }
 
     pub fn hint(mut self, hint: impl Into<WidgetText>) -> Self {

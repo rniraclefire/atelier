@@ -16,16 +16,11 @@ impl Search {
             return None;
         }
 
-        Some(Self {
-            pattern,
-            matcher: Matcher::new(Config::DEFAULT),
-            buffer: Vec::new(),
-        })
+        Some(Self { pattern, matcher: Matcher::new(Config::DEFAULT), buffer: Vec::new() })
     }
 
     pub fn score(&mut self, text: &str) -> Option<u32> {
-        self.pattern
-            .score(Utf32Str::new(text, &mut self.buffer), &mut self.matcher)
+        self.pattern.score(Utf32Str::new(text, &mut self.buffer), &mut self.matcher)
     }
 
     pub fn matches(&mut self, text: &str) -> bool {

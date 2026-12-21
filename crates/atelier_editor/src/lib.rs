@@ -22,28 +22,21 @@ impl Editor {
         let document = Document::new(Place::open(path)?);
         let host = Session::new(document, graphics);
 
-        Ok(Self {
-            session: host,
-            panels: Default::default(),
-            layout: Default::default(),
-        })
+        Ok(Self { session: host, panels: Default::default(), layout: Default::default() })
     }
 
     pub fn show(&mut self, ctx: &Context) {
         let theme = Theme::of_ctx(ctx);
         let frame = theme.frame();
 
-        TopBottomPanel::bottom("editor_status_bar")
-            .frame(frame)
-            .show_separator_line(true)
-            .show(ctx, |ui| {
+        TopBottomPanel::bottom("editor_status_bar").frame(frame).show_separator_line(true).show(
+            ctx,
+            |ui| {
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(format!(
-                        "FPS: {}",
-                        ui.input(|input| 1.0 / input.stable_dt).round()
-                    ));
+                    ui.label(format!("FPS: {}", ui.input(|input| 1.0 / input.stable_dt).round()));
                 });
-            });
+            },
+        );
 
         CentralPanel::default()
             .frame(frame.inner_margin(Margin::ZERO).outer_margin(Margin::ZERO))

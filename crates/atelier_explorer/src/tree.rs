@@ -19,12 +19,7 @@ impl<'a> Tree<'a> {
     const HOOK_INSET: f32 = 2.0;
 
     pub fn new(document: &'a Document, filter: Option<&'a Filter>, insert: &'a mut Insert) -> Self {
-        Self {
-            document,
-            filter,
-            insert: RefCell::new(insert),
-            edits: RefCell::default(),
-        }
+        Self { document, filter, insert: RefCell::new(insert), edits: RefCell::default() }
     }
 
     pub fn into_edits(self) -> Vec<Edit> {
@@ -135,10 +130,7 @@ impl<'a> Tree<'a> {
             .show(|ui| {
                 if let Some(class) = self.insert.borrow_mut().show(ui) {
                     ui.close();
-                    self.push(Edit::Insert {
-                        parents: vec![id],
-                        class,
-                    });
+                    self.push(Edit::Insert { parents: vec![id], class });
                 }
             });
     }

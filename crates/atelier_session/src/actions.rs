@@ -1,5 +1,6 @@
-use crate::Session;
 pub use linkme;
+
+use crate::Session;
 
 pub type Enabled = fn(&Session) -> bool;
 pub struct Action {
@@ -15,12 +16,7 @@ impl Action {
     }
 
     pub const fn new(id: &'static str, label: &'static str) -> Self {
-        Self {
-            id,
-            label,
-            icon: None,
-            enabled: Self::default_enabled,
-        }
+        Self { id, label, icon: None, enabled: Self::default_enabled }
     }
 
     pub const fn icon(mut self, icon: &'static str) -> Self {

@@ -47,7 +47,7 @@ impl Properties {
                 .allow_multi_selection(false)
                 .show_state(ui, &mut self.tree_state, |builder| {
                     property_view.build(builder, session, &ctx);
-                    attribute_view.build(builder, &mut self.attribute_creator);
+                    attribute_view.build(builder, session, &mut self.attribute_creator);
                 });
         });
 

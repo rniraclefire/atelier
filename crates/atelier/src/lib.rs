@@ -21,19 +21,18 @@ pub struct Atelier {
 }
 
 impl Atelier {
-    pub const NAME: &'static str = "Atelier";
     pub const ID: &'static str = "io.github.rniraclefire.Atelier";
-
+    pub const NAME: &'static str = "Atelier";
     const TESTBED: &'static str = concat!(env!("CARGO_MANIFEST_DIR"), "/testbed.rbxl");
 
     pub fn new(cc: &CreationContext, gpu: Arc<Gpu>) -> Result<Self> {
-        Theme::default().install(&cc.egui_ctx);
-
         let state_dir = eframe::storage_dir(Self::ID).unwrap_or_else(|| ".atelier".into());
         let assets = r_object_assets::AssetConfig::new(state_dir.join("ror"));
         let graphics = Graphics::new(gpu, cc, assets)?;
 
         egui_extras::install_image_loaders(&cc.egui_ctx);
+        Theme::install_fonts(&cc.egui_ctx);
+        Theme::default().install(&cc.egui_ctx);
         ClassIcons::new(None).install(&cc.egui_ctx);
 
         Ok(Self {

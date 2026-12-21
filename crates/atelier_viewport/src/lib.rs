@@ -7,7 +7,6 @@ use std::time::Instant;
 use atelier_session::Session;
 use eframe::egui_wgpu;
 use egui::*;
-
 use r_object::scene::typed_delta::TypedDeltaFrame;
 
 use crate::{
@@ -37,17 +36,11 @@ impl Viewport {
         });
 
         let now = Instant::now();
-        let dt = self
-            .last
-            .map_or(0.0, |last| (now - last).as_secs_f64())
-            .min(0.1);
+        let dt = self.last.map_or(0.0, |last| (now - last).as_secs_f64()).min(0.1);
         self.last = Some(now);
 
         session.document.place().state_mut().sched.now += dt;
-        session
-            .document
-            .recorder()
-            .sample(&session.document.place().engine_rc(), self.frame);
+        session.document.recorder().sample(&session.document.place().engine_rc(), self.frame);
         self.frame += 1;
         if let Some(delta) = session.document.recorder().take_typed() {
             let mut frame = TypedDeltaFrame::default();
@@ -56,14 +49,10 @@ impl Viewport {
         }
 
         let scale = ui.ctx().pixels_per_point();
-        let size = [
-            Self::px(rect.width() * scale),
-            Self::px(rect.height() * scale),
-        ];
+        let size = [Self::px(rect.width() * scale), Self::px(rect.height() * scale)];
 
-        let camera = self
-            .camera
-            .get_or_insert_with(|| Freecam::from_place(session.document.place()));
+        let camera =
+            self.camera.get_or_insert_with(|| Freecam::from_place(session.document.place()));
         let moved = camera.update(ui, &response);
         if moved {
             camera.write_to(session.document.place());

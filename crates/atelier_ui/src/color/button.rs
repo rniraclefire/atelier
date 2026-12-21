@@ -1,29 +1,38 @@
 use egui::*;
 use palette::Srgb;
 
-use crate::Theme;
-
 use super::{picker::ColorPicker, swatch::Swatch};
+use crate::Theme;
 
 pub struct ColorButton<'a> {
     picker: ColorPicker<'a>,
+    indeterminate: bool,
 }
 
 impl<'a> ColorButton<'a> {
     pub fn new(id: Id, rgb: &'a mut [f32; 3]) -> Self {
-        Self {
-            picker: ColorPicker::new(id, rgb),
-        }
+        Self { picker: ColorPicker::new(id, rgb), indeterminate: false }
+    }
+
+    pub fn indeterminate(mut self, indeterminate: bool) -> Self {
+        self.indeterminate = indeterminate;
+        self
     }
 }
 
 impl Widget for ColorButton<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let open_id = self.picker.id.with("open");
-        let fill = Srgb::from(*self.picker.rgb).to_color32();
+
+        let theme = Theme::of(ui);
         let mut response = ui.add(
             Button::new(())
-                .fill(fill)
+                .stroke(theme.stroke(theme.palette.control))
+                .fill(if self.indeterminate {
+                    Color32::from_white_alpha(0)
+                } else {
+                    Srgb::from(*self.picker.rgb).to_color32()
+                })
                 .min_size(Vec2::splat(Theme::of(ui).control_height)),
         );
 
@@ -31,6 +40,7 @@ impl Widget for ColorButton<'_> {
         if response.clicked() {
             open = !open;
         }
+
         let child_open = Popup::is_any_open(ui.ctx());
 
         let popup = Popup::from_response(&response)

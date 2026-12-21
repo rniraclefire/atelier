@@ -58,8 +58,7 @@ impl Document {
 
             match self.apply(edit) {
                 Ok(inverse) if recorded => {
-                    self.undo
-                        .push(Edit::Batch(vec![inverse, Edit::Select(before)]));
+                    self.undo.push(Edit::Batch(vec![inverse, Edit::Select(before)]));
                     self.redo.clear();
                 }
                 Ok(_) => {}
@@ -88,10 +87,7 @@ impl Document {
         Edit::Batch(
             ids.iter()
                 .filter_map(|&id| {
-                    self.place.parent(id).map(|parent| Edit::Reparent {
-                        ids: vec![id],
-                        parent,
-                    })
+                    self.place.parent(id).map(|parent| Edit::Reparent { ids: vec![id], parent })
                 })
                 .collect(),
         )
@@ -143,23 +139,12 @@ impl Document {
                 restore
             }
 
-            Edit::SetProperty {
-                instance_id,
-                name_id: property_id,
-                value,
-            } => {
-                let old = self
-                    .place()
-                    .get(instance_id, property_id)
-                    .unwrap_or_default();
+            Edit::SetProperty { instance_id, name_id: property_id, value } => {
+                let old = self.place().get(instance_id, property_id).unwrap_or_default();
 
                 self.place().set(instance_id, property_id, value)?;
 
-                Edit::SetProperty {
-                    instance_id,
-                    name_id: property_id,
-                    value: old,
-                }
+                Edit::SetProperty { instance_id, name_id: property_id, value: old }
             }
 
             Edit::SetAttribute { id, name, value } => {
@@ -172,11 +157,7 @@ impl Document {
 
                 self.place().set_attribute(id, name.clone(), value)?;
 
-                Edit::SetAttribute {
-                    id,
-                    name,
-                    value: old,
-                }
+                Edit::SetAttribute { id, name, value: old }
             }
 
             Edit::AddTag { id, tag } => {

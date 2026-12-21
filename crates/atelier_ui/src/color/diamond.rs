@@ -16,11 +16,8 @@ impl Diamond {
 
         for row in 0..=GRID {
             for column in 0..=GRID {
-                let color = Hsv::new(
-                    hue,
-                    column as f32 / GRID as f32,
-                    1.0 - row as f32 / GRID as f32,
-                );
+                let color =
+                    Hsv::new(hue, column as f32 / GRID as f32, 1.0 - row as f32 / GRID as f32);
                 mesh.colored_vertex(self.position(color), color.to_color32());
 
                 if row > 0 && column > 0 {

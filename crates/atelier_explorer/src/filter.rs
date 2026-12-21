@@ -12,9 +12,7 @@ impl Filter {
     pub fn new(place: &Place, query: &str) -> Option<Self> {
         let mut search = Search::new(query)?;
         let game = place.world().game;
-        let mut filter = Self {
-            visible: HashSet::new(),
-        };
+        let mut filter = Self { visible: HashSet::new() };
 
         let mut pending: Vec<InstanceId> = place.dom().children_of(game).iter().copied().collect();
         while let Some(id) = pending.pop() {

@@ -124,11 +124,6 @@ impl Harmony {
     fn corners(index: usize, last: usize, radius: u8) -> CornerRadius {
         let left = if index == 0 { radius } else { 0 };
         let right = if index == last { radius } else { 0 };
-        CornerRadius {
-            nw: left,
-            sw: left,
-            ne: right,
-            se: right,
-        }
+        CornerRadius { nw: left, sw: left, ne: right, se: right }
     }
 }

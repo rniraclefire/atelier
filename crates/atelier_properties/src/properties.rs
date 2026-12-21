@@ -54,7 +54,7 @@ impl PropertyView {
             categories
                 .entry(category)
                 .or_default()
-                .insert(name, PropertyRow { info, value });
+                .insert(name, PropertyRow { info, shared: value });
         }
 
         Self { categories }
@@ -85,7 +85,7 @@ impl PropertyView {
                 builder.node(node);
 
                 if changed {
-                    let value = row.value.first();
+                    let value = row.shared.first();
                     let edits = session
                         .document
                         .selection()
@@ -108,7 +108,7 @@ impl PropertyView {
 
 pub struct PropertyRow {
     pub info: &'static PropertyInfo,
-    pub value: Shared<Value>,
+    pub shared: Shared<Value>,
 }
 
 impl PropertyRow {
@@ -137,7 +137,7 @@ impl PropertyRow {
 impl Widget for &mut PropertyRow {
     fn ui(self, ui: &mut Ui) -> Response {
         let info = self.info;
-        let mixed = self.value.mixed();
+        let mixed = self.shared.mixed();
         let name = REFLECTION.name(info.name);
         let id = ui.make_persistent_id(self.info.name);
 
@@ -149,13 +149,8 @@ impl Widget for &mut PropertyRow {
                 }
 
                 name_ui.add(Label::new(name).truncate());
-
-                value_ui.add(ValueEditor {
-                    id,
-                    value: &mut self.value.values[0],
-                    info,
-                    mixed,
-                })
+                ValueEditor { id, limits: &info.limits, mixed }
+                    .show(value_ui, &mut self.shared.values[0])
             })
             .inner
     }

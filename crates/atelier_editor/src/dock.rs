@@ -67,10 +67,7 @@ impl TabViewer for PanelViewer<'_> {
     }
 
     fn on_tab_button(&mut self, _tab: &mut Self::Tab, response: &egui::Response) {
-        self.tabs.push(TabButton {
-            layer: response.layer_id,
-            rect: response.rect,
-        });
+        self.tabs.push(TabButton { layer: response.layer_id, rect: response.rect });
     }
 }
 
@@ -79,19 +76,15 @@ pub struct Layout {
 }
 
 impl Layout {
-    const SIDEBAR_SHARE: f32 = 0.25;
-    const PROPERTIES_SHARE: f32 = 0.5;
     const OUTPUT_SHARE: f32 = 0.25;
+    const PROPERTIES_SHARE: f32 = 0.5;
+    const SIDEBAR_SHARE: f32 = 0.25;
 
     pub fn show(&mut self, ui: &mut Ui, session: &mut Session, panels: &mut Panels) {
         let theme = Theme::of(ui);
         let style = Self::style(&theme, ui.style());
 
-        let mut viewer = PanelViewer {
-            session,
-            panels,
-            tabs: Vec::new(),
-        };
+        let mut viewer = PanelViewer { session, panels, tabs: Vec::new() };
 
         DockArea::new(&mut self.dock)
             .style(style)
@@ -109,23 +102,13 @@ impl Default for Layout {
         let mut dock = DockState::new(vec![Panel::Viewport, Panel::Assets]);
         let surface = dock.main_surface_mut();
 
-        let [viewport, sidebar] = surface.split_left(
-            NodeIndex::root(),
-            Self::SIDEBAR_SHARE,
-            vec![Panel::Explorer],
-        );
+        let [viewport, sidebar] =
+            surface.split_left(NodeIndex::root(), Self::SIDEBAR_SHARE, vec![Panel::Explorer]);
 
-        surface.split_below(
-            sidebar,
-            1.0 - Self::PROPERTIES_SHARE,
-            vec![Panel::Properties],
-        );
+        surface.split_below(sidebar, 1.0 - Self::PROPERTIES_SHARE, vec![Panel::Properties]);
 
-        surface.split_below(
-            viewport,
-            1.0 - Self::OUTPUT_SHARE,
-            vec![Panel::Output, Panel::Animation],
-        );
+        surface
+            .split_below(viewport, 1.0 - Self::OUTPUT_SHARE, vec![Panel::Output, Panel::Animation]);
 
         Self { dock }
     }

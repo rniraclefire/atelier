@@ -65,11 +65,7 @@ impl Layout {
             let painter = ctx.layer_painter(button.layer);
             let r = button.rect;
 
-            painter.vline(
-                r.right() - px,
-                r.top()..=r.bottom() - px,
-                Stroke::new(px, c.divider),
-            );
+            painter.vline(r.right() - px, r.top()..=r.bottom() - px, Stroke::new(px, c.divider));
         }
     }
 }

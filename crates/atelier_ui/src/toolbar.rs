@@ -1,5 +1,6 @@
-use crate::Theme;
 use egui::*;
+
+use crate::Theme;
 
 pub struct Toolbar;
 

@@ -21,24 +21,13 @@ impl Wheel {
     fn new(rect: Rect, theme: &Theme) -> Self {
         let center = rect.center();
         let outer = rect.width() / 2.0;
-        let ring = Ring {
-            center,
-            inner: outer - theme.control_height,
-            outer,
-        };
-        let diamond = Diamond {
-            center,
-            radius: ring.inner - theme.spacing,
-        };
+        let ring = Ring { center, inner: outer - theme.control_height, outer };
+        let diamond = Diamond { center, radius: ring.inner - theme.spacing };
         Self { ring, diamond }
     }
 
     fn grab(&self, pointer: Pos2) -> Grab {
-        if self.ring.contains(pointer) {
-            Grab::Ring
-        } else {
-            Grab::Diamond
-        }
+        if self.ring.contains(pointer) { Grab::Ring } else { Grab::Diamond }
     }
 
     fn drag(&self, grab: Grab, pointer: Pos2, color: Hsv) -> Hsv {
@@ -58,12 +47,7 @@ impl Wheel {
             self.ring.position(color.hue),
             Hsv::new(color.hue, 1.0, 1.0).to_color32(),
         );
-        Self::paint_handle(
-            painter,
-            theme,
-            self.diamond.position(color),
-            color.to_color32(),
-        );
+        Self::paint_handle(painter, theme, self.diamond.position(color), color.to_color32());
     }
 
     fn paint_harmony(&self, painter: &Painter, theme: &Theme, base: Hsv, harmony: Harmony) {
@@ -88,11 +72,7 @@ impl Wheel {
         let radius = theme.handle_size / 2.0;
         let stroke = Stroke::new(theme.handle_stroke_width, theme.palette.text);
         painter.circle(position, radius, fill, stroke);
-        painter.circle_stroke(
-            position,
-            radius + theme.handle_stroke_width,
-            theme.divider_stroke(),
-        );
+        painter.circle_stroke(position, radius + theme.handle_stroke_width, theme.divider_stroke());
     }
 }
 

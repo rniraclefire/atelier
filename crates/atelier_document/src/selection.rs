@@ -36,8 +36,8 @@ impl Deref for Selection {
 }
 
 impl<'a> IntoIterator for &'a Selection {
-    type Item = &'a InstanceId;
     type IntoIter = std::slice::Iter<'a, InstanceId>;
+    type Item = &'a InstanceId;
 
     fn into_iter(self) -> Self::IntoIter {
         self.0.iter()

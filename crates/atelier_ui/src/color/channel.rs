@@ -13,50 +13,16 @@ pub struct Channel {
 }
 
 impl Channel {
-    pub const BYTE: Self = Self {
-        scale: 255.0,
-        min: 0.0,
-        max: 255.0,
-        wraps: false,
-        decimals: 0,
-        suffix: "",
-    };
-
-    pub const PERCENT: Self = Self {
-        scale: 100.0,
-        min: 0.0,
-        max: 100.0,
-        wraps: false,
-        decimals: 0,
-        suffix: "%",
-    };
-
-    pub const DEGREES: Self = Self {
-        scale: 1.0,
-        min: 0.0,
-        max: 360.0,
-        wraps: true,
-        decimals: 0,
-        suffix: "°",
-    };
-
-    pub const CHROMA: Self = Self {
-        scale: 1.0,
-        min: 0.0,
-        max: 0.4,
-        wraps: false,
-        decimals: 3,
-        suffix: "",
-    };
-
-    pub const AXIS: Self = Self {
-        scale: 1.0,
-        min: -0.4,
-        max: 0.4,
-        wraps: false,
-        decimals: 3,
-        suffix: "",
-    };
+    pub const AXIS: Self =
+        Self { scale: 1.0, min: -0.4, max: 0.4, wraps: false, decimals: 3, suffix: "" };
+    pub const BYTE: Self =
+        Self { scale: 255.0, min: 0.0, max: 255.0, wraps: false, decimals: 0, suffix: "" };
+    pub const CHROMA: Self =
+        Self { scale: 1.0, min: 0.0, max: 0.4, wraps: false, decimals: 3, suffix: "" };
+    pub const DEGREES: Self =
+        Self { scale: 1.0, min: 0.0, max: 360.0, wraps: true, decimals: 0, suffix: "°" };
+    pub const PERCENT: Self =
+        Self { scale: 100.0, min: 0.0, max: 100.0, wraps: false, decimals: 0, suffix: "%" };
 
     pub fn show(self, ui: &mut Ui, value: &mut f32) -> Response {
         let span = self.max - self.min;

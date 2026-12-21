@@ -32,7 +32,6 @@ impl Palette {
         warning: Color32::from_rgb(0xF2, 0xB5, 0x44),
         danger: Color32::from_rgb(0xF0, 0x5A, 0x5A),
     };
-
     pub const LIGHT: Self = Self {
         dark: false,
         sunken: Color32::from_gray(255),
@@ -74,10 +73,6 @@ impl Palette {
             + 0.587 * f32::from(fill.g())
             + 0.114 * f32::from(fill.b()))
             / 255.0;
-        if luma > 0.5 {
-            fill.lerp_to_gamma(Color32::BLACK, 0.85)
-        } else {
-            Color32::WHITE
-        }
+        if luma > 0.5 { fill.lerp_to_gamma(Color32::BLACK, 0.85) } else { Color32::WHITE }
     }
 }

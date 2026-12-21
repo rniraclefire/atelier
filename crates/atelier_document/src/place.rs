@@ -84,9 +84,9 @@ impl Place {
             .cloned();
 
         match getter {
-            Some(getter) => getter(lua, engine, id)
-                .ok()
-                .map(|value| lua::convert::from_lua(&value)),
+            Some(getter) => {
+                getter(lua, engine, id).ok().map(|value| lua::convert::from_lua(&value))
+            }
             None => self.dom().raw_get(id, name).cloned(),
         }
     }
@@ -205,9 +205,6 @@ impl Place {
     }
 
     pub fn tags(&self, id: InstanceId) -> Vec<Str> {
-        self.dom()
-            .get(id)
-            .map(|instance| instance.cold().tags.to_vec())
-            .unwrap_or_default()
+        self.dom().get(id).map(|instance| instance.cold().tags.to_vec()).unwrap_or_default()
     }
 }

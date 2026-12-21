@@ -19,14 +19,8 @@ pub enum Notation {
 }
 
 impl Notation {
-    pub const ALL: [Self; 6] = [
-        Self::Rgb,
-        Self::Hex,
-        Self::Hsl,
-        Self::Hsv,
-        Self::Oklch,
-        Self::Oklab,
-    ];
+    pub const ALL: [Self; 6] =
+        [Self::Rgb, Self::Hex, Self::Hsl, Self::Hsv, Self::Oklch, Self::Oklab];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -152,17 +146,13 @@ impl Notation {
             }
         }
 
-        Oklch {
-            chroma: inside,
-            ..oklch
-        }
+        Oklch { chroma: inside, ..oklch }
     }
 
     fn show_hex(ui: &mut Ui, id: Id, rgb: &mut [f32; 3]) -> Response {
         let focused = ui.memory(|memory| memory.has_focus(id));
         let mut text = if focused {
-            ui.data(|data| data.get_temp::<String>(id))
-                .unwrap_or_else(|| Self::format_hex(*rgb))
+            ui.data(|data| data.get_temp::<String>(id)).unwrap_or_else(|| Self::format_hex(*rgb))
         } else {
             Self::format_hex(*rgb)
         };

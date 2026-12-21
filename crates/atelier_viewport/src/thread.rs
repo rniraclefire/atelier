@@ -34,11 +34,7 @@ impl RenderThread {
             .spawn(move || run(&renderer, &inbox, &outbox, &repaint))
             .expect("spawn viewport render thread");
 
-        Self {
-            jobs,
-            frames,
-            size: None,
-        }
+        Self { jobs, frames, size: None }
     }
 
     pub fn send(&self, job: RenderJob) {
@@ -90,10 +86,7 @@ fn run(
             let (mut images, stats) =
                 renderer.render_interactive(scene, std::slice::from_ref(view), &mut kept)?;
             loading = !stats.missing.is_empty();
-            images
-                .pop()
-                .and_then(|image| image.texture)
-                .context("r-object drew no texture")
+            images.pop().and_then(|image| image.texture).context("r-object drew no texture")
         });
 
         if let Ok(texture) = &drawn
