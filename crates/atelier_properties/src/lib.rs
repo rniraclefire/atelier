@@ -13,6 +13,7 @@ use r_engine::Str;
 use crate::{
     attributes::{AttributeCreator, AttributeView},
     properties::PropertyView,
+    tags::{TagCreator, TagView},
 };
 
 #[derive(Hash, PartialEq, Eq, Clone, Debug)]
@@ -31,6 +32,7 @@ pub enum Node {
 pub struct Properties {
     tree_state: TreeViewState<Node>,
     attribute_creator: AttributeCreator,
+    tag_creator: TagCreator,
 }
 
 impl Properties {
@@ -38,6 +40,7 @@ impl Properties {
         let selection = &session.document.selection().to_vec();
         let property_view = PropertyView::new(session, selection);
         let attribute_view = AttributeView::new(session, selection);
+        let tag_view = TagView::new(session, selection);
 
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             self.tree_state.set_selected(vec![]);
@@ -48,18 +51,33 @@ impl Properties {
                 .show_state(ui, &mut self.tree_state, |builder| {
                     property_view.build(builder, session, &ctx);
                     attribute_view.build(builder, session, &mut self.attribute_creator);
+                    tag_view.build(builder, session, &mut self.tag_creator);
                 });
         });
 
         if std::mem::take(&mut self.attribute_creator.submitted) {
             let name = std::mem::take(&mut self.attribute_creator.name);
             let value = std::mem::take(&mut self.attribute_creator.kind).value();
-            let edits = selection.iter().map(|id| Edit::SetAttribute {
-                id: *id,
-                name: Str::new(name.as_bytes()),
-                value: value.clone(),
-            });
-            session.document.push(Edit::Batch(edits.collect()));
+            session.document.push(Edit::Batch(
+                selection
+                    .iter()
+                    .map(|id| Edit::SetAttribute {
+                        id: *id,
+                        name: Str::new(name.as_bytes()),
+                        value: value.clone(),
+                    })
+                    .collect(),
+            ));
+        }
+
+        if std::mem::take(&mut self.tag_creator.submitted) {
+            let tag = std::mem::take(&mut self.tag_creator.name);
+            session.document.push(Edit::Batch(
+                selection
+                    .iter()
+                    .map(|id| Edit::AddTag { id: *id, tag: Str::new(tag.as_bytes()) })
+                    .collect(),
+            ));
         }
     }
 }
