@@ -38,20 +38,21 @@ impl AttributeView {
 
         for (name, shared) in &self.0 {
             let mut changed = None;
-            builder.node(Self::build_row(name, shared, &mut changed));
+            builder.node(Self::build_row(name, shared, &mut changed, session));
 
             if let Some(value) = changed {
-                let edits = session
-                    .document
-                    .selection()
-                    .iter()
-                    .map(|&id| Edit::SetAttribute {
-                        id,
-                        name: Str::new(name.as_bytes()),
-                        value: Value::clone(&value),
-                    })
-                    .collect();
-                session.document.push(Edit::Batch(edits));
+                session.document.push(Edit::Batch(
+                    session
+                        .document
+                        .selection()
+                        .iter()
+                        .map(|&id| Edit::SetAttribute {
+                            id,
+                            name: Str::new(name.as_bytes()),
+                            value: value.clone(),
+                        })
+                        .collect(),
+                ));
             }
         }
 
@@ -72,6 +73,7 @@ impl AttributeView {
         name: &'a str,
         shared: &'a Shared<Value>,
         changed: &'a mut Option<Value>,
+        session: &'a Session,
     ) -> NodeBuilder<'a, Node> {
         NodeBuilder::leaf(Node::Attribute(name.to_owned())).label_ui(move |ui| {
             SplitRow::new(name).show(ui, |name_ui, value_ui| {
@@ -82,6 +84,7 @@ impl AttributeView {
                     id: value_ui.make_persistent_id(name),
                     limits: &Limits::None,
                     mixed: shared.mixed(),
+                    session,
                 }
                 .show(value_ui, &mut value);
 

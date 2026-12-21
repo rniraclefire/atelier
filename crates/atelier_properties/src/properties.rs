@@ -76,7 +76,7 @@ impl PropertyView {
 
                 let mut node = NodeBuilder::leaf(Node::Property(name.to_owned()))
                     .context_menu(move |ui| PropertyRow::show_context_menu(info, ui))
-                    .label_ui(|ui| changed = ui.add(&mut *row).changed());
+                    .label_ui(|ui| changed = row.ui(ui, session).changed());
 
                 if let Some(height) = height {
                     node = node.height(height);
@@ -86,18 +86,18 @@ impl PropertyView {
 
                 if changed {
                     let value = row.shared.first();
-                    let edits = session
-                        .document
-                        .selection()
-                        .iter()
-                        .map(|&id| Edit::SetProperty {
-                            instance_id: id,
-                            name_id: info.name,
-                            value: value.clone(),
-                        })
-                        .collect();
-
-                    session.document.push(Edit::Batch(edits));
+                    session.document.push(Edit::Batch(
+                        session
+                            .document
+                            .selection()
+                            .iter()
+                            .map(|&id| Edit::SetProperty {
+                                instance_id: id,
+                                name_id: info.name,
+                                value: value.clone(),
+                            })
+                            .collect(),
+                    ));
                 }
             }
 
@@ -132,10 +132,8 @@ impl PropertyRow {
             ui.ctx().open_url(OpenUrl::new_tab(url));
         };
     }
-}
 
-impl Widget for &mut PropertyRow {
-    fn ui(self, ui: &mut Ui) -> Response {
+    fn ui(&mut self, ui: &mut Ui, session: &Session) -> Response {
         let info = self.info;
         let mixed = self.shared.mixed();
         let name = REFLECTION.name(info.name);
@@ -149,7 +147,7 @@ impl Widget for &mut PropertyRow {
                 }
 
                 name_ui.add(Label::new(name).truncate());
-                ValueEditor { id, limits: &info.limits, mixed }
+                ValueEditor { id, limits: &info.limits, mixed, session }
                     .show(value_ui, &mut self.shared.values[0])
             })
             .inner

@@ -1,6 +1,7 @@
 use std::rc::Rc;
 
 use atelier_document::REFLECTION;
+use atelier_session::Session;
 use atelier_ui::{ColorButton, Theme};
 use egui::{emath::Numeric, *};
 use glam::{Affine3A, Mat3, Vec3};
@@ -8,13 +9,14 @@ use r_engine::{Str, Value, reflection::Limits, value::ContentValue, world::frame
 use rbx_dom_weak::types::Variant;
 
 #[derive(Clone, Copy)]
-pub struct ValueEditor {
+pub struct ValueEditor<'a> {
     pub id: Id,
-    pub limits: &'static Limits,
+    pub limits: &'a Limits,
     pub mixed: bool,
+    pub session: &'a Session,
 }
 
-impl ValueEditor {
+impl ValueEditor<'_> {
     const CONTENT_HINT: &'static str = "rbxassetid://";
     const MAX_DECIMALS: usize = 3;
     const MIXED: &'static str = "—";
