@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, btree_map::Entry};
+use std::collections::BTreeMap;
 
 use r_engine::Value;
 
@@ -24,11 +24,6 @@ impl Same for Value {
     fn same(&self, other: &Self) -> bool {
         Value::same(self, other)
     }
-}
-
-struct Tally<V> {
-    shared: Shared<V>,
-    count: usize,
 }
 
 #[derive(Default)]
