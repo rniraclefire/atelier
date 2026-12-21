@@ -12,6 +12,7 @@ include_dir.workspace = true
 log.workspace = true
 nucleo-matcher.workspace = true
 palette.workspace = true
+rbx_dom_weak.workspace = true
 rust-ini.workspace = true
 
 [lints]

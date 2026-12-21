@@ -7,7 +7,7 @@ pub struct AnchoredPopup {
 
 impl AnchoredPopup {
     pub fn new(id: Id) -> Self {
-        Self { id, align: RectAlign::BOTTOM_END }
+        Self { id, align: RectAlign::TOP }
     }
 
     pub fn align(mut self, align: RectAlign) -> Self {

@@ -38,7 +38,6 @@ impl Widget for ColorButton<'_> {
         );
 
         let changed = AnchoredPopup::new(id)
-            .align(RectAlign::TOP)
             .show(&response, |ui| ui.add(self.picker).changed())
             .is_some_and(|popup| popup.inner);
 

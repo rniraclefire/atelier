@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use atelier_document::REFLECTION;
 use atelier_session::Session;
-use atelier_ui::{ColorButton, Theme};
+use atelier_ui::{BrickColorButton, ColorButton, Theme};
 use egui::{emath::Numeric, *};
 use glam::{Affine3A, Mat3, Vec3};
 use r_engine::{Str, Value, reflection::Limits, value::ContentValue, world::frame};
@@ -165,6 +165,10 @@ impl ValueEditor<'_> {
             ]]),
 
             Value::Dom(current) => match Rc::make_mut(current) {
+                Variant::BrickColor(current) => {
+                    BrickColorButton::new(self.id, current).indeterminate(self.mixed).ui(ui)
+                }
+
                 Variant::CFrame(current) => {
                     let affine = frame::to_affine(current);
                     let mut position = Vec3::from(affine.translation).to_array();

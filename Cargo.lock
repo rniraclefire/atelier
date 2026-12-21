@@ -357,6 +357,7 @@ dependencies = [
  "log",
  "nucleo-matcher",
  "palette",
+ "rbx_dom_weak",
  "rust-ini",
 ]
 
