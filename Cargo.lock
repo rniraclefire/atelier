@@ -348,6 +348,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "atelier_settings"
+version = "0.1.0"
+
+[[package]]
+name = "atelier_theme"
+version = "0.1.0"
+dependencies = [
+ "egui",
+ "egui-phosphor",
+ "serde",
+ "strum",
+]
+
+[[package]]
 name = "atelier_ui"
 version = "0.1.0"
 dependencies = [
@@ -1328,6 +1342,15 @@ dependencies = [
  "serde",
  "smallvec",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "egui-phosphor"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e3b2838620355debaeb7fa3cc331a1d8ab77e6387d40e65686fa468c229dbf63"
+dependencies = [
+ "egui",
 ]
 
 [[package]]

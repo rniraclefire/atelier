@@ -17,6 +17,8 @@ atelier_home = { path = "crates/atelier_home" }
 atelier_output = { path = "crates/atelier_output" }
 atelier_properties = { path = "crates/atelier_properties" }
 atelier_session = { path = "crates/atelier_session" }
+atelier_settings = { path = "crates/atelier_settings" }
+atelier_theme = { path = "crates/atelier_theme" }
 atelier_ui = { path = "crates/atelier_ui" }
 atelier_viewport = { path = "crates/atelier_viewport" }
 
@@ -35,6 +37,7 @@ rfd = "0.18.0"
 rust-ini = "0.21.3"
 serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "1.0.145"
+strum = { version = "0.28", features = ["derive"] }
 timeago = "0.6.1"
 walkdir = "2.5.1"
 
@@ -43,6 +46,7 @@ egui = "=0.33.3"
 egui_dock = "0.18"
 egui_extras = { version = "=0.33.3", features = ["image"] }
 egui_ltreeview = "0.6.1"
+egui-phosphor = "0.11"
 iconflow = { version = "2.1", features = ["pack-phosphor"] }
 wgpu = { version = "27.0.1", default-features = false, features = ["dx12", "metal", "std", "vulkan", "wgsl"] }
 
