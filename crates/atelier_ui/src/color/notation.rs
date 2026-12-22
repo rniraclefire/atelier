@@ -2,7 +2,7 @@ use egui::*;
 use palette::{Hsl, Hsv, Oklab, OklabHue, Oklch, RgbHue, Srgb, convert::FromColorUnclamped};
 
 use super::channel::Channel;
-use crate::Theme;
+use crate::UiExt;
 
 const GAMUT_SEARCH_STEPS: u32 = 20;
 const GAMUT_TOLERANCE: f32 = 1e-4;
@@ -46,7 +46,7 @@ impl Notation {
         let mut response = ComboBox::from_id_salt(id)
             .selected_text(self.label())
             .show_ui(ui, |ui| {
-                Theme::style_menu(ui);
+                ui.use_menu_spacing();
                 for harmony in Self::ALL {
                     ui.selectable_value(self, harmony, harmony.label());
                 }
@@ -157,13 +157,7 @@ impl Notation {
             Self::format_hex(*rgb)
         };
 
-        let theme = Theme::of(ui);
-        let mut output = TextEdit::singleline(&mut text)
-            .margin(theme.interact_margin())
-            .min_size(vec2(0.0, theme.control_height))
-            .vertical_align(Align::Center)
-            .id(id)
-            .show(ui);
+        let mut output = ui.text_field(&mut text, "#RRGGBB").id(id).show(ui);
 
         if output.response.gained_focus() {
             let all = text::CCursorRange::two(

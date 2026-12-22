@@ -1,7 +1,7 @@
 use egui::*;
 use palette::Hsv;
 
-use crate::{Theme, color::swatch::Swatch};
+use crate::{UiExt, color::swatch::Swatch};
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub enum Harmony {
@@ -81,7 +81,7 @@ impl Harmony {
         let mut response = ComboBox::from_id_salt(id)
             .selected_text(self.label())
             .show_ui(ui, |ui| {
-                Theme::style_menu(ui);
+                ui.use_menu_spacing();
                 for harmony in Self::ALL {
                     ui.selectable_value(self, harmony, harmony.label());
                 }
@@ -97,7 +97,7 @@ impl Harmony {
     }
 
     pub fn show_swatches(self, ui: &mut Ui, base: Hsv) -> Option<Hsv> {
-        let theme = Theme::of(ui);
+        let theme = ui.theme();
         let colors = self.colors(base);
         let last = colors.len() - 1;
         let mut picked = None;
@@ -109,8 +109,8 @@ impl Harmony {
             for (index, color) in colors.iter().enumerate() {
                 let button = Button::new("")
                     .fill(color.to_color32())
-                    .corner_radius(Self::corners(index, last, theme.radius))
-                    .min_size(vec2(width, theme.control_height));
+                    .corner_radius(Self::corners(index, last, theme.metrics.corner_radius))
+                    .min_size(vec2(width, theme.metrics.control_height));
 
                 if ui.add(button).clicked() {
                     picked = Some(*color);

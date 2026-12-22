@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use atelier_document::REFLECTION;
 use atelier_session::Session;
-use atelier_ui::{BrickColorButton, ColorButton, Theme};
+use atelier_ui::{BrickColorButton, ColorButton, UiExt};
 use egui::{emath::Numeric, *};
 use glam::{Affine3A, Mat3, Vec3};
 use r_engine::{Str, Value, reflection::Limits, value::ContentValue, world::frame};
@@ -13,7 +13,7 @@ pub struct ValueEditor<'a> {
     pub id: Id,
     pub limits: &'a Limits,
     pub mixed: bool,
-    pub session: &'a Session,
+    pub _session: &'a Session,
 }
 
 impl ValueEditor<'_> {
@@ -50,11 +50,7 @@ impl ValueEditor<'_> {
                         current.uri().map(ToString::to_string).unwrap_or_default()
                     };
 
-                    let mut response = ui.add(
-                        TextEdit::singleline(&mut buffer)
-                            .hint_text(Self::CONTENT_HINT)
-                            .margin(Theme::of(ui).margin()),
-                    );
+                    let mut response = ui.add_text_field(&mut buffer, Self::CONTENT_HINT);
 
                     if response.changed() {
                         *current = Rc::new(Self::content(buffer.trim()));
@@ -85,7 +81,7 @@ impl ValueEditor<'_> {
                 let InnerResponse { mut response, .. } = ComboBox::from_id_salt(self.id)
                     .selected_text(if self.mixed { Self::MIXED } else { &item_info.name })
                     .show_ui(ui, |ui| {
-                        Theme::style_menu(ui);
+                        ui.use_compact_spacing();
                         for enum_item in REFLECTION.enum_items_of(item_info.enum_type) {
                             let response = ui.selectable_value(
                                 &mut previous_item,
@@ -125,12 +121,7 @@ impl ValueEditor<'_> {
                     (current.to_string(), "")
                 };
 
-                let response = ui.add(
-                    TextEdit::singleline(&mut buffer)
-                        .margin(Theme::of(ui).margin())
-                        .hint_text(hint),
-                );
-
+                let response = ui.add_text_field(&mut buffer, hint);
                 if response.changed() {
                     *current = Str::new(buffer.as_bytes());
                 }

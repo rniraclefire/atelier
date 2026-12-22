@@ -1,6 +1,7 @@
+use atelier_theme::Palette;
 use egui::*;
 
-use crate::{Palette, Theme};
+use crate::UiExt;
 
 #[derive(Default, Clone, Copy)]
 pub enum ButtonStyle {
@@ -16,9 +17,9 @@ impl ButtonStyle {
     pub fn fill(self, palette: &Palette) -> Option<Color32> {
         match self {
             Self::Default | Self::Ghost => None,
-            Self::Accent => Some(palette.accent),
-            Self::Warning => Some(palette.warning),
-            Self::Danger => Some(palette.danger),
+            Self::Accent => Some(palette.accent()),
+            Self::Warning => Some(palette.warning()),
+            Self::Danger => Some(palette.danger()),
         }
     }
 }
@@ -43,7 +44,7 @@ impl Button {
 
 impl Widget for Button {
     fn ui(self, ui: &mut Ui) -> Response {
-        let theme = Theme::of(ui);
+        let theme = ui.theme();
         let palette = &theme.palette;
 
         ui.scope(|ui| {

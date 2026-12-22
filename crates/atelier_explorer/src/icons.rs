@@ -1,27 +1,24 @@
-use atelier_ui::{ClassIcons, Theme};
+use atelier_document::REFLECTION;
+use atelier_ui::{ClassIcons, UiExt};
 use egui::*;
-use r_engine::Reflection;
 
-pub fn superclasses<'r>(
-    reflection: &'r Reflection,
-    class: &str,
-) -> impl Iterator<Item = &'r str> + use<'r> {
-    std::iter::successors(reflection.class_by_name(class), |info| {
-        info.superclass.map(|id| reflection.class(id))
+pub fn superclasses(class: &str) -> impl Iterator<Item = &'static str> {
+    std::iter::successors(REFLECTION.class_by_name(class), |info| {
+        info.superclass.map(|id| REFLECTION.class(id))
     })
     .skip(1)
     .map(|info| &*info.name)
 }
 
-pub fn class_image(ui: &Ui, reflection: &Reflection, class: &str) -> Option<Image<'static>> {
-    let size = Vec2::splat(Theme::of(ui).icon_size);
+pub fn class_image(ui: &Ui, class: &str) -> Option<Image<'static>> {
+    let size = Vec2::splat(ui.theme().metrics.icon_size);
     ClassIcons::of(ui)
-        .get(ui, class, superclasses(reflection, class))
+        .get(ui, class, superclasses(class))
         .map(|icon| Image::new(icon).fit_to_exact_size(size))
 }
 
-pub fn class_icon(ui: &mut Ui, reflection: &Reflection, class: &str) {
-    if let Some(image) = class_image(ui, reflection, class) {
+pub fn class_icon(ui: &mut Ui, class: &str) {
+    if let Some(image) = class_image(ui, class) {
         ui.add(image);
     }
 }

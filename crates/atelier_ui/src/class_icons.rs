@@ -9,7 +9,7 @@ use std::{
 use egui::*;
 use pack::ClassIconPack;
 
-use crate::Theme;
+use crate::UiExt;
 
 const FALLBACK_CLASS: &str = "Object";
 
@@ -46,7 +46,7 @@ impl ClassIcons {
         class: &str,
         superclasses: impl IntoIterator<Item = &'a str>,
     ) -> Option<ImageSource<'static>> {
-        let target = Theme::of(ui).icon_size * ui.ctx().pixels_per_point();
+        let target = ui.theme().metrics.icon_size * ui.ctx().pixels_per_point();
         let mut cache = self.cache.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         let by_class = cache.entry(target.to_bits()).or_default();
 

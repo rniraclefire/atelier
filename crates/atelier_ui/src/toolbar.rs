@@ -1,6 +1,6 @@
 use egui::*;
 
-use crate::Theme;
+use crate::UiExt;
 
 pub struct Toolbar;
 
@@ -10,13 +10,11 @@ impl Toolbar {
     }
 
     pub fn show<R>(ui: &mut Ui, add_contents: impl FnOnce(&mut Ui) -> R) -> InnerResponse<R> {
-        let theme = Theme::of(ui);
-
         ui.scope(|ui| {
-            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.use_compact_spacing();
 
             let inner = Frame::new()
-                .inner_margin(theme.margin())
+                .inner_margin(ui.theme().metrics.padding_margin())
                 .show(ui, |ui| ui.horizontal(add_contents).inner)
                 .inner;
 

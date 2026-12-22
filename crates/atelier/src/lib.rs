@@ -3,7 +3,8 @@ use std::{path::PathBuf, sync::Arc};
 use anyhow::Result;
 use atelier_editor::Editor;
 use atelier_graphics::Graphics;
-use atelier_ui::{ClassIcons, Theme};
+use atelier_theme::{Theme, Typography};
+use atelier_ui::ClassIcons;
 use eframe::{
     App, CreationContext, Frame, NativeOptions,
     egui::Context,
@@ -31,7 +32,7 @@ impl Atelier {
         let graphics = Graphics::new(gpu, cc, assets)?;
 
         egui_extras::install_image_loaders(&cc.egui_ctx);
-        Theme::install_fonts(&cc.egui_ctx);
+        Typography::install_fonts(&cc.egui_ctx);
         Theme::default().install(&cc.egui_ctx);
         ClassIcons::new(None).install(&cc.egui_ctx);
 

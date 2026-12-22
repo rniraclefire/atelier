@@ -6,7 +6,7 @@ use anyhow::Result;
 use atelier_document::{Document, Place};
 use atelier_graphics::Graphics;
 use atelier_session::Session;
-use atelier_ui::Theme;
+use atelier_theme::Theme;
 use egui::*;
 
 use crate::dock::{Layout, Panels};

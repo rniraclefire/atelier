@@ -1,4 +1,4 @@
-use egui::{CornerRadius, Margin, Vec2, style, vec2};
+use egui::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
@@ -15,6 +15,10 @@ pub struct Metrics {
 
     pub corner_radius: u8,
     pub stroke: f32,
+
+    pub handle_size: f32,
+    pub handle_stroke: f32,
+    pub marker_size: f32,
 
     pub popup_width: f32,
     pub tooltip_width: f32,
@@ -35,6 +39,10 @@ impl Metrics {
 
         corner_radius: 4,
         stroke: 1.0,
+
+        handle_size: 12.0,
+        handle_stroke: 2.0,
+        marker_size: 8.0,
 
         popup_width: 280.0,
         tooltip_width: 240.0,

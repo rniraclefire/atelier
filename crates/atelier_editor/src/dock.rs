@@ -3,7 +3,7 @@ mod style;
 use atelier_explorer::Explorer;
 use atelier_properties::Properties;
 use atelier_session::Session;
-use atelier_ui::Theme;
+use atelier_ui::UiExt;
 use atelier_viewport::Viewport;
 use egui::{Ui, WidgetText};
 use egui_dock::{DockArea, DockState, NodeIndex, TabViewer};
@@ -81,7 +81,7 @@ impl Layout {
     const SIDEBAR_SHARE: f32 = 0.25;
 
     pub fn show(&mut self, ui: &mut Ui, session: &mut Session, panels: &mut Panels) {
-        let theme = Theme::of(ui);
+        let theme = ui.theme();
         let style = Self::style(&theme, ui.style());
 
         let mut viewer = PanelViewer { session, panels, tabs: Vec::new() };

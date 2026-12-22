@@ -2,7 +2,7 @@ use std::hash::Hash;
 
 use egui::*;
 
-use crate::Theme;
+use crate::UiExt;
 
 #[derive(Clone, Copy, Debug)]
 pub struct SplitRow {
@@ -12,7 +12,7 @@ pub struct SplitRow {
 
 impl SplitRow {
     pub fn new(id_salt: impl Hash) -> Self {
-        Self { id: Id::new(id_salt), split: 0.4 }
+        Self { id: Id::new(id_salt), split: 0.5 }
     }
 
     pub fn split(mut self, split: f32) -> Self {
@@ -33,13 +33,16 @@ impl SplitRow {
         ui: &mut Ui,
         add_contents: impl FnOnce(&mut Ui, &mut Ui) -> R,
     ) -> InnerResponse<R> {
-        let Theme { spacing, .. } = Theme::of(ui);
+        let theme = ui.theme();
+
         let height = self.cached_height(ui.ctx()).unwrap_or(ui.spacing().interact_size.y);
         let available = ui.available_rect_before_wrap();
-        let content_rect =
-            Rect::from_min_size(available.left_top(), vec2(available.width() - spacing, height));
+        let content_rect = Rect::from_min_size(
+            available.left_top(),
+            vec2(available.width() - theme.metrics.gap, height),
+        );
 
-        let split = content_rect.left() + content_rect.width() * self.split - spacing;
+        let split = content_rect.left() + content_rect.width() * self.split - theme.metrics.gap;
 
         let mut name_ui = ui.new_child(
             UiBuilder::new()
@@ -50,7 +53,7 @@ impl SplitRow {
         let mut value_ui = ui.new_child(
             UiBuilder::new()
                 .max_rect(Rect::from_min_max(
-                    pos2(split + spacing, content_rect.top()),
+                    pos2(split + theme.metrics.gap, content_rect.top()),
                     content_rect.right_bottom(),
                 ))
                 .layout(Layout::left_to_right(Align::Center)),

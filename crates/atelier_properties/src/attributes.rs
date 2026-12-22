@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, rc::Rc};
 
 use atelier_document::{Edit, REFLECTION};
 use atelier_session::Session;
-use atelier_ui::{AnchoredPopup, Button, SplitRow, Theme};
+use atelier_ui::{AnchoredPopup, Button, SplitRow, UiExt};
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeViewBuilder};
 use r_engine::{InstanceId, Str, Value, reflection::Limits, value::FontValue};
@@ -62,8 +62,8 @@ impl AttributeView {
     fn build_header(creator: &mut AttributeCreator) -> NodeBuilder<'_, Node> {
         NodeBuilder::dir(Node::Attributes).label_ui(|ui| {
             ui.label("Attributes");
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(Theme::of(ui).spacing);
+            ui.right_aligned(|ui| {
+                ui.add_gap();
                 creator.show(ui);
             });
         })
@@ -84,7 +84,7 @@ impl AttributeView {
                     id: value_ui.make_persistent_id(name),
                     limits: &Limits::None,
                     mixed: shared.mixed(),
-                    session,
+                    _session: session,
                 }
                 .show(value_ui, &mut value);
 
@@ -105,18 +105,12 @@ pub struct AttributeCreator {
 
 impl AttributeCreator {
     pub fn show(&mut self, ui: &mut Ui) {
-        let theme = Theme::of(ui);
-
         AnchoredPopup::new(Id::new("attribute_creator")).show(&ui.button("New"), |ui| {
-            ui.set_width(theme.popup_width);
+            ui.use_popup_width();
 
             SplitRow::new("attributes_creator_name").show(ui, |name_ui, value_ui| {
                 name_ui.label("Name");
-                value_ui.add(
-                    TextEdit::singleline(&mut self.name)
-                        .hint_text("Attribute")
-                        .margin(theme.spacing),
-                );
+                value_ui.add_text_field(&mut self.name, "Attribute");
             });
 
             SplitRow::new("attributes_creator_type").show(ui, |name_ui, value_ui| {
@@ -124,7 +118,7 @@ impl AttributeCreator {
                 ComboBox::from_id_salt("attributes_creator_type")
                     .selected_text(self.kind.label())
                     .show_ui(value_ui, |ui| {
-                        Theme::style_menu(ui);
+                        ui.use_compact_spacing();
                         for kind in AttributeKind::ALL {
                             ui.selectable_value(&mut self.kind, kind, kind.label());
                         }
@@ -135,15 +129,10 @@ impl AttributeCreator {
                 .filter(|_| !self.name.is_empty());
 
             if let Some(message) = &error {
-                ui.add(
-                    Label::new(
-                        RichText::new(String::from_utf8_lossy(message)).color(theme.palette.danger),
-                    )
-                    .wrap(),
-                );
+                ui.add_danger(String::from_utf8_lossy(message));
             }
 
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.right_aligned(|ui| {
                 let valid = error.is_none() && !self.name.is_empty();
                 if ui.add_enabled(valid, Button::default().text("Create")).clicked() {
                     self.submitted = true;

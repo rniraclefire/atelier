@@ -1,6 +1,6 @@
 use std::{cmp::Reverse, sync::LazyLock};
 
-use atelier_ui::{Search, TextField, Theme, Toolbar};
+use atelier_ui::{Search, Toolbar, UiExt};
 use egui::*;
 use r_engine::{ClassId, reflection::Reflection};
 
@@ -27,23 +27,23 @@ impl Insert {
 
         ui.spacing_mut().item_spacing.y = 0.0;
         Toolbar::show(ui, |ui| {
-            ui.add(TextField::new(&mut self.search).hint("Search instance classes"));
+            ui.add_text_field(&mut self.search, "Search objects");
         });
 
         let classes = self.ranked(&reflection);
-        let theme = Theme::of(ui);
+        let theme = ui.theme();
         let mut picked = None;
 
         ScrollArea::vertical()
-            .max_height(theme.row_height * f32::from(theme.combo_rows))
+            .max_height(theme.metrics.row_height * f32::from(theme.metrics.menu_rows))
             .auto_shrink(false)
             .show(ui, |ui| {
-                Theme::style_menu(ui);
+                ui.use_compact_spacing();
                 for id in classes {
                     let name = &reflection.class(id).name;
-                    let image = class_image(ui, &reflection, name);
+                    let image = class_image(ui, name);
                     let button = Button::opt_image_and_text(image, Some(name.into()))
-                        .min_size(vec2(0.0, theme.row_height));
+                        .min_size(vec2(0.0, theme.metrics.row_height));
 
                     if ui.add(button).clicked() {
                         picked = Some(id);

@@ -147,7 +147,7 @@ impl PropertyRow {
                 }
 
                 name_ui.add(Label::new(name).truncate());
-                ValueEditor { id, limits: &info.limits, mixed, session }
+                ValueEditor { id, limits: &info.limits, mixed, _session: session }
                     .show(value_ui, &mut self.shared.values[0])
             })
             .inner

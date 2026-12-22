@@ -2,7 +2,7 @@ use egui::*;
 use palette::Srgb;
 
 use super::{picker::ColorPicker, swatch::Swatch};
-use crate::{AnchoredPopup, Theme};
+use crate::{AnchoredPopup, UiExt};
 
 pub struct ColorButton<'a> {
     picker: ColorPicker<'a>,
@@ -22,7 +22,8 @@ impl<'a> ColorButton<'a> {
 
 impl Widget for ColorButton<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        let theme = Theme::of(ui);
+        let theme = ui.theme();
+
         let id = self.picker.id;
         let fill = if self.indeterminate {
             Color32::TRANSPARENT
@@ -34,7 +35,7 @@ impl Widget for ColorButton<'_> {
             Button::new(())
                 .stroke(theme.stroke(theme.palette.control))
                 .fill(fill)
-                .min_size(Vec2::splat(theme.control_height)),
+                .min_size(Vec2::splat(theme.metrics.control_height)),
         );
 
         let changed = AnchoredPopup::new(id)

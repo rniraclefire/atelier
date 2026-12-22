@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
 use atelier_document::{Document, Edit};
-use atelier_ui::{Button, ButtonStyle, Theme};
+use atelier_ui::{AnchoredPopup, Button, ButtonStyle, UiExt};
 use egui::*;
 use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
 use r_engine::InstanceId;
@@ -27,7 +27,7 @@ impl<'a> Tree<'a> {
     }
 
     pub fn show(&self, ui: &mut Ui, state: &mut TreeViewState<InstanceId>) {
-        ui.spacing_mut().interact_size.y = Theme::of(ui).row_height;
+        ui.spacing_mut().interact_size.y = ui.theme().metrics.row_height;
 
         let id = match self.filter {
             Some(_) => ui.make_persistent_id("explorer_filtered"),
@@ -110,7 +110,7 @@ impl<'a> Tree<'a> {
 
     fn show_label(&self, ui: &mut Ui, id: InstanceId) {
         let place = self.document.place();
-        class_icon(ui, place.reflection(), &place.class_of(id).name);
+        class_icon(ui, &place.class_of(id).name);
         ui.label(place.name(id));
 
         let popup_id = Id::new(("explorer_insert", id));
@@ -119,27 +119,23 @@ impl<'a> Tree<'a> {
             return;
         }
 
-        let theme = Theme::of(ui);
-
         let button = Button::default().text("+").style(ButtonStyle::Ghost);
-        Popup::menu(&ui.add(button))
-            .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
-            .frame(theme.window_frame().inner_margin(Margin::ZERO))
-            .width(theme.popup_width)
-            .id(popup_id)
-            .show(|ui| {
-                if let Some(class) = self.insert.borrow_mut().show(ui) {
-                    ui.close();
-                    self.push(Edit::Insert { parents: vec![id], class });
-                }
-            });
+        AnchoredPopup::new(popup_id).show(&ui.add(button), |ui| {
+            ui.use_popup_width();
+            if let Some(class) = self.insert.borrow_mut().show(ui) {
+                ui.close();
+                self.push(Edit::Insert { parents: vec![id], class });
+            }
+        });
     }
 
     fn paint_hook(&self, ui: &mut Ui, id: InstanceId) {
         let place = self.document.place();
+
         let Some(parent) = place.dom().parent_of(id) else {
             return;
         };
+
         if parent == place.world().game {
             return;
         }

@@ -2,7 +2,7 @@ use egui::*;
 use rbx_dom_weak::types::BrickColor;
 
 use super::picker::BrickColorPicker;
-use crate::{AnchoredPopup, Theme};
+use crate::{AnchoredPopup, UiExt};
 
 pub struct BrickColorButton<'a> {
     id: Id,
@@ -25,7 +25,7 @@ impl<'a> BrickColorButton<'a> {
 
 impl Widget for BrickColorButton<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
-        let theme = Theme::of(ui);
+        let theme = ui.theme();
         let rgb = self.value.to_color3uint8();
         let (fill, name) = if self.indeterminate {
             (Color32::TRANSPARENT, Self::MIXED.to_owned())
@@ -37,7 +37,7 @@ impl Widget for BrickColorButton<'_> {
             Button::new(())
                 .stroke(theme.stroke(theme.palette.control))
                 .fill(fill)
-                .min_size(Vec2::splat(theme.control_height)),
+                .min_size(Vec2::splat(theme.metrics.control_height)),
         );
         ui.label(name);
 

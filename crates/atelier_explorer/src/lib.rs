@@ -4,7 +4,7 @@ mod insert;
 mod tree;
 
 use atelier_session::Session;
-use atelier_ui::{TextField, Toolbar};
+use atelier_ui::{Toolbar, UiExt};
 use egui::*;
 use egui_ltreeview::TreeViewState;
 use r_engine::InstanceId;
@@ -23,12 +23,7 @@ impl Explorer {
     pub fn show(&mut self, ui: &mut Ui, Session { document, .. }: &mut Session) {
         ui.spacing_mut().item_spacing.y = 0.0;
         let searched = Toolbar::show(ui, |ui| {
-            ui.add(
-                TextField::new(&mut self.search)
-                    .hint("Search instances")
-                    .min_width(ui.available_width()),
-            )
-            .changed()
+            ui.add_text_field(&mut self.search, "Search instances").changed()
         })
         .inner;
 

@@ -1,8 +1,8 @@
+use atelier_theme::Theme;
 use egui::*;
 use palette::{Hsv, Srgb, convert::FromColorUnclamped};
 
 use super::{diamond::Diamond, harmony::Harmony, notation::Notation, ring::Ring, swatch::Swatch};
-use crate::Theme;
 
 const ACHROMATIC_SATURATION: f32 = 1e-5;
 
@@ -21,8 +21,8 @@ impl Wheel {
     fn new(rect: Rect, theme: &Theme) -> Self {
         let center = rect.center();
         let outer = rect.width() / 2.0;
-        let ring = Ring { center, inner: outer - theme.control_height, outer };
-        let diamond = Diamond { center, radius: ring.inner - theme.spacing };
+        let ring = Ring { center, inner: outer - theme.metrics.control_height, outer };
+        let diamond = Diamond { center, radius: ring.inner - theme.metrics.gap };
         Self { ring, diamond }
     }
 
@@ -61,18 +61,19 @@ impl Wheel {
             .map(|offset| self.ring.position(base.hue + offset))
             .collect();
 
-        let stroke = theme.marker_stroke();
+        let stroke = theme.stroke(theme.palette.dimmed(theme.palette.foreground));
         painter.add(Shape::closed_line(points.clone(), stroke));
         for point in &points[1..] {
-            painter.circle_filled(*point, theme.marker_size / 2.0, stroke.color);
+            painter.circle_filled(*point, theme.metrics.marker_size / 2.0, stroke.color);
         }
     }
 
     fn paint_handle(painter: &Painter, theme: &Theme, position: Pos2, fill: Color32) {
-        let radius = theme.handle_size / 2.0;
-        let stroke = Stroke::new(theme.handle_stroke_width, theme.palette.text);
+        let metrics = &theme.metrics;
+        let radius = metrics.handle_size / 2.0;
+        let stroke = Stroke::new(metrics.handle_stroke, theme.palette.foreground);
         painter.circle(position, radius, fill, stroke);
-        painter.circle_stroke(position, radius + theme.handle_stroke_width, theme.divider_stroke());
+        painter.circle_stroke(position, radius + metrics.handle_stroke, theme.divider_stroke());
     }
 }
 
@@ -114,10 +115,10 @@ impl<'a> ColorPicker<'a> {
 impl Widget for ColorPicker<'_> {
     fn ui(mut self, ui: &mut Ui) -> Response {
         let theme = Theme::of(ui);
-        ui.set_max_width(theme.popup_width);
+        ui.set_max_width(theme.metrics.popup_width);
 
         let (rect, mut response) =
-            ui.allocate_exact_size(Vec2::splat(theme.popup_width), Sense::click_and_drag());
+            ui.allocate_exact_size(Vec2::splat(theme.metrics.popup_width), Sense::click_and_drag());
         let wheel = Wheel::new(rect, &theme);
         let grab_id = self.id.with("grab");
 

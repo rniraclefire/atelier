@@ -71,9 +71,9 @@ pub struct Typography {
 }
 
 impl Typography {
-    pub const DEFAULT: Self = Self::sized(13.0);
+    pub const DEFAULT: Self = Self::sized(12.0);
 
-    const SMALL_SCALE: f32 = 0.85;
+    const SMALL_SCALE: f32 = 0.75;
     const HEADING_SCALE: f32 = 1.25;
     const STRONG: Face = Face::SemiBold;
 

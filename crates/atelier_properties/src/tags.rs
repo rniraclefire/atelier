@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 
 use atelier_document::Edit;
 use atelier_session::Session;
-use atelier_ui::{AnchoredPopup, Button, ButtonStyle, Theme};
+use atelier_ui::{AnchoredPopup, Button, ButtonStyle, UiExt};
 use egui::*;
 use egui_ltreeview::{NodeBuilder, TreeViewBuilder};
 use r_engine::{InstanceId, Str};
@@ -51,8 +51,8 @@ impl TagView {
     fn build_header(creator: &mut TagCreator) -> NodeBuilder<'_, Node> {
         NodeBuilder::dir(Node::Tags).label_ui(|ui| {
             ui.label("Tags");
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(Theme::of(ui).spacing);
+            ui.right_aligned(|ui| {
+                ui.add_gap();
                 creator.show(ui);
             });
         })
@@ -61,8 +61,8 @@ impl TagView {
     fn build_row<'a>(tag: &'a str, removed: &'a mut bool) -> NodeBuilder<'a, Node> {
         NodeBuilder::leaf(Node::Tag(tag.to_owned())).label_ui(move |ui| {
             ui.add(Label::new(tag).truncate());
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.add_space(Theme::of(ui).spacing);
+            ui.right_aligned(|ui| {
+                ui.add_gap();
                 *removed = ui.add(Button::default().style(ButtonStyle::Ghost).text("×")).clicked();
             });
         })
@@ -77,16 +77,13 @@ pub struct TagCreator {
 
 impl TagCreator {
     pub fn show(&mut self, ui: &mut Ui) {
-        let theme = Theme::of(ui);
-
         AnchoredPopup::new(Id::new("tag_creator")).show(&ui.button("New"), |ui| {
-            ui.set_width(theme.popup_width);
+            ui.use_popup_width();
 
-            let response =
-                ui.add(TextEdit::singleline(&mut self.name).hint_text("Tag").margin(theme.spacing));
+            let response = ui.add_text_field(&mut self.name, "Tag");
             let entered = response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
 
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.right_aligned(|ui| {
                 let valid = !self.name.is_empty();
                 if valid && (entered || ui.add(Button::default().text("Add")).clicked()) {
                     self.submitted = true;

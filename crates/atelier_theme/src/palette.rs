@@ -62,6 +62,12 @@ impl Palette {
         divider: Color32::from_gray(196),
     };
 
+    const DIM: f32 = 0.5;
+
+    pub fn dimmed(&self, color: Color32) -> Color32 {
+        color.gamma_multiply(Self::DIM)
+    }
+
     pub fn accent(&self) -> Color32 {
         match self.scheme {
             Scheme::Mono => self.foreground,

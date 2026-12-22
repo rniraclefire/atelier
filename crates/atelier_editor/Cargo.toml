@@ -13,6 +13,7 @@ atelier_graphics.workspace = true
 atelier_output.workspace = true
 atelier_properties.workspace = true
 atelier_session.workspace = true
+atelier_theme.workspace = true
 atelier_ui.workspace = true
 atelier_viewport.workspace = true
 egui.workspace = true

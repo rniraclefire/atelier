@@ -28,13 +28,6 @@ needs more than a few arguments should usually take a struct.
 - RobloxCustom icons for classes.
 - Phosphor Icons preferred for the interface.
 
-### Imports
-
-- Don't bother `pub use`-ing. Autocomplete is plenty.
-- Usually refer to external crates by path: `egui::Path`
-- `use` Atelier's own members
-- Group imports into one block
-
 ### Egui
 
 - `impl Widget` for small leaf widgets like buttons

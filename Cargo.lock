@@ -247,6 +247,7 @@ dependencies = [
  "atelier_editor",
  "atelier_graphics",
  "atelier_home",
+ "atelier_theme",
  "atelier_ui",
  "atelier_viewport",
  "eframe",
@@ -279,6 +280,7 @@ dependencies = [
  "atelier_output",
  "atelier_properties",
  "atelier_session",
+ "atelier_theme",
  "atelier_ui",
  "atelier_viewport",
  "egui",
@@ -365,6 +367,7 @@ dependencies = [
 name = "atelier_ui"
 version = "0.1.0"
 dependencies = [
+ "atelier_theme",
  "egui",
  "iconflow",
  "include_dir",

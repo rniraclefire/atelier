@@ -1,8 +1,9 @@
+use atelier_theme::Theme;
 use egui::*;
 use rbx_dom_weak::types::BrickColor;
 
 use super::palette::{GRAYSCALE, HONEYCOMB};
-use crate::{TextField, Theme};
+use crate::UiExt;
 
 pub struct BrickColorPicker<'a> {
     id: Id,
@@ -66,15 +67,15 @@ impl Widget for BrickColorPicker<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let theme = Theme::of(ui);
 
-        let radius = theme.control_height / 2.0;
+        let radius = theme.metrics.control_height / 2.0;
         let cell = Self::cell_size(radius);
 
-        let size = Self::honeycomb_size(radius, theme.spacing);
+        let size = Self::honeycomb_size(radius, theme.metrics.gap);
         ui.set_width(size.x);
 
         let search_id = self.id.with("search");
         let mut search: String = ui.data(|data| data.get_temp(search_id)).unwrap_or_default();
-        ui.add(TextField::new(&mut search).hint("Search").min_width(size.x));
+        ui.add_text_field(&mut search, "Search");
 
         let query = search.to_lowercase();
         ui.data_mut(|data| data.insert_temp(search_id, search));
@@ -87,11 +88,12 @@ impl Widget for BrickColorPicker<'_> {
 
         let (rect, mut response) = ui.allocate_exact_size(size, Sense::hover());
         let origin = rect.min + cell / 2.0;
-        let painter = ui.painter_at(rect.expand(theme.handle_stroke_width));
+        let painter = ui.painter_at(rect.expand(theme.metrics.handle_stroke));
 
         let mut hovered = None;
 
-        for (index, (brick_color, center)) in Self::cells(origin, radius, theme.spacing).enumerate()
+        for (index, (brick_color, center)) in
+            Self::cells(origin, radius, theme.metrics.gap).enumerate()
         {
             let hit = Rect::from_center_size(center, vec2(cell.x, cell.y * Self::ROW_STEP));
             let cell_response = ui.interact(hit, self.id.with(index), Sense::click());
@@ -101,7 +103,7 @@ impl Widget for BrickColorPicker<'_> {
 
             let mut fill = Self::color(brick_color);
             if !matches {
-                fill = fill.gamma_multiply(theme.marker_opacity);
+                fill = theme.palette.dimmed(fill);
             }
 
             painter.add(Shape::convex_polygon(
@@ -124,7 +126,7 @@ impl Widget for BrickColorPicker<'_> {
         if let Some((_, center, radius)) = hovered {
             painter.add(Shape::closed_line(
                 Self::hexagon(center, radius),
-                Stroke::new(theme.handle_stroke_width, theme.palette.text),
+                Stroke::new(theme.metrics.handle_stroke, theme.palette.foreground),
             ));
         }
 
