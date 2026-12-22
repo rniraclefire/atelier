@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 
 use atelier_document::{Document, Edit};
-use atelier_ui::{AnchoredPopup, Button, ButtonStyle, UiExt};
+use atelier_ui::{Button, ButtonStyle, UiExt};
 use egui::*;
 use egui_ltreeview::{Action, NodeBuilder, TreeView, TreeViewBuilder, TreeViewState};
 use r_engine::InstanceId;
@@ -119,23 +119,27 @@ impl<'a> Tree<'a> {
             return;
         }
 
+        let theme = ui.theme();
+
         let button = Button::default().text("+").style(ButtonStyle::Ghost);
-        AnchoredPopup::new(popup_id).show(&ui.add(button), |ui| {
-            ui.use_popup_width();
-            if let Some(class) = self.insert.borrow_mut().show(ui) {
-                ui.close();
-                self.push(Edit::Insert { parents: vec![id], class });
-            }
-        });
+        Popup::menu(&ui.add(button))
+            .close_behavior(PopupCloseBehavior::CloseOnClickOutside)
+            .frame(theme.window_frame().inner_margin(Margin::ZERO))
+            .id(popup_id)
+            .show(|ui| {
+                ui.use_popup_width();
+                if let Some(class) = self.insert.borrow_mut().show(ui) {
+                    ui.close();
+                    self.push(Edit::Insert { parents: vec![id], class });
+                }
+            });
     }
 
     fn paint_hook(&self, ui: &mut Ui, id: InstanceId) {
         let place = self.document.place();
-
         let Some(parent) = place.dom().parent_of(id) else {
             return;
         };
-
         if parent == place.world().game {
             return;
         }
