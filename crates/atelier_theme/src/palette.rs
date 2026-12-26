@@ -68,6 +68,13 @@ impl Palette {
         color.gamma_multiply(Self::DIM)
     }
 
+    pub fn swatch(&self, swatch: Swatch) -> Color32 {
+        match self.scheme {
+            Scheme::Mono => self.foreground,
+            _ => self.swatches.get(swatch),
+        }
+    }
+
     pub fn accent(&self) -> Color32 {
         match self.scheme {
             Scheme::Mono => self.foreground,

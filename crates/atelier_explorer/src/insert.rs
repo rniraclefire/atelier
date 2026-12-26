@@ -25,9 +25,9 @@ impl Insert {
             return None;
         };
 
-        ui.spacing_mut().item_spacing.y = 0.0;
-        Toolbar::show(ui, |ui| {
-            ui.add_text_field(&mut self.search, "Search objects");
+        ui.use_compact_spacing();
+        Toolbar::top().show(ui, |ui| {
+            ui.add_full_text_field(&mut self.search, "Search objects");
         });
 
         let classes = self.ranked(&reflection);

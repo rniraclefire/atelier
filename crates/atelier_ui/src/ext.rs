@@ -42,6 +42,16 @@ pub trait UiExt {
             .hint_text(hint)
             .vertical_align(Align::Center)
             .margin(theme.metrics.control_margin())
+            .min_size(vec2(0.0, theme.metrics.control_height))
+    }
+
+    fn full_text_field<'t>(
+        &self,
+        text: &'t mut dyn TextBuffer,
+        hint: impl Into<WidgetText>,
+    ) -> TextEdit<'t> {
+        let theme = self.theme();
+        self.text_field(text, hint)
             .min_size(vec2(self.ui().available_width(), theme.metrics.control_height))
     }
 
@@ -51,6 +61,15 @@ pub trait UiExt {
         hint: impl Into<WidgetText>,
     ) -> Response {
         let field = self.text_field(text, hint);
+        self.ui_mut().add(field)
+    }
+
+    fn add_full_text_field(
+        &mut self,
+        text: &mut dyn TextBuffer,
+        hint: impl Into<WidgetText>,
+    ) -> Response {
+        let field = self.full_text_field(text, hint);
         self.ui_mut().add(field)
     }
 

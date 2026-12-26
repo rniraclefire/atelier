@@ -7,6 +7,9 @@ license.workspace = true
 
 [dependencies]
 atelier_session.workspace = true
+atelier_theme.workspace = true
+atelier_ui.workspace = true
+egui.workspace = true
 
 [lints]
 workspace = true

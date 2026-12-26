@@ -22,10 +22,9 @@ pub struct Explorer {
 impl Explorer {
     pub fn show(&mut self, ui: &mut Ui, Session { document, .. }: &mut Session) {
         ui.use_compact_spacing();
-        let searched = Toolbar::show(ui, |ui| {
-            ui.add_text_field(&mut self.search, "Search instances").changed()
-        })
-        .inner;
+        let searched = Toolbar::top()
+            .show(ui, |ui| ui.add_full_text_field(&mut self.search, "Search instances").changed())
+            .inner;
 
         if searched {
             self.filtered_state = TreeViewState::default();

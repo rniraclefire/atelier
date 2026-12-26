@@ -1,7 +1,7 @@
 use std::cell::Ref;
 
 use anyhow::Result;
-use r_engine::{Dom, InstanceId, Reflection, instance, record::Recorder};
+use r_engine::{Dom, InstanceId, Reflection, State, instance, record::Recorder};
 
 use crate::{Edit, Place, REFLECTION, Selection};
 
@@ -32,6 +32,10 @@ impl Document {
 
     pub fn dom(&self) -> Ref<'_, Dom> {
         self.place.dom()
+    }
+
+    pub fn state(&self) -> Ref<'_, State> {
+        self.place.state()
     }
 
     #[deprecated = "use the REFLECTION static instead"]

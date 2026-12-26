@@ -1,6 +1,7 @@
 mod style;
 
 use atelier_explorer::Explorer;
+use atelier_output::Output;
 use atelier_properties::Properties;
 use atelier_session::Session;
 use atelier_ui::UiExt;
@@ -40,6 +41,7 @@ pub struct Panels {
     explorer: Explorer,
     properties: Properties,
     viewport: Viewport,
+    output: Output,
 }
 
 struct PanelViewer<'a> {
@@ -60,6 +62,7 @@ impl TabViewer for PanelViewer<'_> {
             Panel::Explorer => self.panels.explorer.show(ui, self.session),
             Panel::Properties => self.panels.properties.show(ui, self.session),
             Panel::Viewport => self.panels.viewport.show(ui, self.session),
+            Panel::Output => self.panels.output.show(ui, self.session),
             _ => {
                 ui.label("WIP");
             }

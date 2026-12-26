@@ -323,6 +323,9 @@ name = "atelier_output"
 version = "0.1.0"
 dependencies = [
  "atelier_session",
+ "atelier_theme",
+ "atelier_ui",
+ "egui",
 ]
 
 [[package]]
